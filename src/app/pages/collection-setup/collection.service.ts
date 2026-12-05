@@ -29,6 +29,7 @@ export interface CollectionRoute {
   area_id: string;
   area_code: string;
   area_name: string | null;
+  route_code: string;
   name: string;
   vehicle_id: string | null;
   vehicle_plate?: string | null;
@@ -77,12 +78,12 @@ export class CollectionService {
     return this.http.get<ApiResponse<CollectionRoute[]>>(`${this.endpoint}/routes`);
   }
 
-  createRoute(payload: CollectionRoutePayload): Observable<ApiResponse<CollectionRoute>> {
-    return this.http.post<ApiResponse<CollectionRoute>>(`${this.endpoint}/routes`, payload);
+  createRoute(payload: CollectionRoutePayload): Observable<ApiResponse<CollectionRoute[]>> {
+    return this.http.post<ApiResponse<CollectionRoute[]>>(`${this.endpoint}/routes`, payload);
   }
 
-  updateRoute(id: string, payload: CollectionRoutePayload): Observable<ApiResponse<CollectionRoute>> {
-    return this.http.put<ApiResponse<CollectionRoute>>(`${this.endpoint}/routes/${id}`, payload);
+  updateRoute(id: string, payload: CollectionRoutePayload): Observable<ApiResponse<CollectionRoute[]>> {
+    return this.http.put<ApiResponse<CollectionRoute[]>>(`${this.endpoint}/routes/${id}`, payload);
   }
 
   deleteRoute(id: string): Observable<ApiResponse<unknown>> {

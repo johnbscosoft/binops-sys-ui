@@ -29,7 +29,13 @@ import {
   PropertyService,
   PropertyUnit
 } from '../properties/property.service';
-import { CollectionRoute, CollectionService } from '../collection-setup/collection.service';
+import {
+  CollectionArea,
+  CollectionAreaPayload,
+  CollectionRoute,
+  CollectionRoutePayload,
+  CollectionService
+} from '../collection-setup/collection.service';
 
 type ServiceArrangement = 'LANDLORD' | 'DIRECT_TENANT';
 type RoomPricingMode = 'SHARED' | 'PER_ROOM';
@@ -81,6 +87,7 @@ interface Client {
   rooms: CustomerRoomForm[];
   status: 'Active' | 'Inactive';
   date_added: string;
+  collection_route_id: string;
 }
 
 type ClientForm = Pick<Client, 
@@ -102,7 +109,10 @@ type ClientForm = Pick<Client,
 'room_pricing_mode' |
 'caretaker_name' |
 'caretaker_phone' |
+'collection_route_id' |
 'status'>;
+
+type CustomerForm = ClientForm & { collection_area_id: string };
 
 @Component({
   selector: 'app-customers',
@@ -132,10 +142,19 @@ export class CustomersComponent implements OnInit {
   selectedQrCustomer: Client | null = null;
   routeCustomer: Client | null = null;
   selectedRouteId = '';
+  collectionAreas: CollectionArea[] = [];
   collectionRoutes: CollectionRoute[] = [];
+  collectionSetupLoading = false;
+  quickAreaForm: CollectionAreaPayload = this.emptyQuickAreaForm();
+  quickRouteForm: CollectionRoutePayload = this.emptyQuickRouteForm();
+  isSavingQuickArea = false;
+  isSavingQuickRoute = false;
+  isQuickCollectionPanelOpen = false;
+  readonly quickAreaOptionValue = '__add_new_collection_area__';
+  readonly quickRouteOptionValue = '__add_new_collection_route__';
   customerQrCodeDataUrl = '';
   isGeneratingCustomerQr = false;
-  customerForm: ClientForm = this.emptyForm();
+  customerForm: CustomerForm = this.emptyForm();
   customerRooms: CustomerRoomForm[] = [];
   selectedAttachment: File | null = null;
   attachmentError = '';
@@ -182,7 +201,7 @@ export class CustomersComponent implements OnInit {
     this.loadClientCategories();
     this.loadProperties();
     this.loadGoogleLocationPreference();
-    this.collectionService.listRoutes().subscribe({ next: response => this.collectionRoutes = response.data });
+    this.loadCollectionSetup();
   }
 
   private loadGoogleLocationPreference(): void {
@@ -249,7 +268,153 @@ export class CustomersComponent implements OnInit {
   }
 
   get isCustomerFormPanelOpen(): boolean {
-    return this.isCustomPlanPanelOpen || this.isQuickPropertyPanelOpen;
+    return this.isCustomPlanPanelOpen || this.isQuickPropertyPanelOpen || this.isQuickCollectionPanelOpen;
+  }
+
+  get availableCollectionAreas(): CollectionArea[] {
+    return this.collectionAreas.filter((area) =>
+      area.status === 'Active' || area.id === this.customerForm.collection_area_id
+    );
+  }
+
+  get availableCollectionRoutes(): CollectionRoute[] {
+    return this.collectionRoutes.filter((route) =>
+      route.area_id === this.customerForm.collection_area_id &&
+      (route.status === 'Active' || route.id === this.customerForm.collection_route_id)
+    );
+  }
+
+  loadCollectionSetup(): void {
+    this.collectionSetupLoading = true;
+    this.collectionService.listAreas().subscribe({
+      next: (areaResponse) => {
+        this.collectionAreas = areaResponse.data;
+        this.collectionService.listRoutes().subscribe({
+          next: (routeResponse) => {
+            this.collectionRoutes = routeResponse.data;
+            this.syncCustomerAreaFromRoute();
+            this.collectionSetupLoading = false;
+          },
+          error: () => this.collectionSetupLoadFailed()
+        });
+      },
+      error: () => this.collectionSetupLoadFailed()
+    });
+  }
+
+  onCollectionAreaSelection(areaId: string, content: TemplateRef<unknown>): void {
+    if (areaId !== this.quickAreaOptionValue) {
+      this.customerForm.collection_area_id = areaId || '';
+      if (!this.availableCollectionRoutes.some((route) => route.id === this.customerForm.collection_route_id)) {
+        this.customerForm.collection_route_id = '';
+      }
+      return;
+    }
+    this.customerForm.collection_area_id = '';
+    this.customerForm.collection_route_id = '';
+    this.quickAreaForm = this.emptyQuickAreaForm();
+    this.openQuickCollectionPanel(content);
+  }
+
+  onCollectionRouteSelection(routeId: string, content: TemplateRef<unknown>): void {
+    if (routeId !== this.quickRouteOptionValue) {
+      this.customerForm.collection_route_id = routeId || '';
+      return;
+    }
+    const area = this.selectedCollectionArea();
+    if (!area) return;
+    this.customerForm.collection_route_id = '';
+    this.quickRouteForm = {
+      area_id: area.id,
+      area_code: area.area_code,
+      name: '',
+      vehicle_id: null,
+      status: 'Active'
+    };
+    this.openQuickCollectionPanel(content);
+  }
+
+  saveQuickArea(offcanvas: { close: (result?: unknown) => void }): void {
+    const name = this.quickAreaForm.name.trim();
+    if (name.length < 2) return;
+    this.isSavingQuickArea = true;
+    this.collectionService.createArea({ ...this.quickAreaForm, name }).subscribe({
+      next: (response) => {
+        this.isSavingQuickArea = false;
+        const area = response.data[0];
+        if (!area) return;
+        this.collectionAreas = [...this.collectionAreas, area]
+          .sort((left, right) => left.name.localeCompare(right.name));
+        this.customerForm.collection_area_id = area.id;
+        this.customerForm.collection_route_id = '';
+        offcanvas.close('Created');
+        void Swal.fire('Area created', 'The new area was created and selected.', 'success');
+      },
+      error: (error) => {
+        this.isSavingQuickArea = false;
+        void Swal.fire('Area could not be created', this.apiErrorMessage(error, 'Check the area details and try again.'), 'error');
+      }
+    });
+  }
+
+  saveQuickRoute(offcanvas: { close: (result?: unknown) => void }): void {
+    const area = this.selectedCollectionArea();
+    const name = this.quickRouteForm.name.trim();
+    if (!area || name.length < 2) return;
+    this.isSavingQuickRoute = true;
+    const payload: CollectionRoutePayload = {
+      area_id: area.id,
+      area_code: area.area_code,
+      name,
+      vehicle_id: null,
+      status: 'Active'
+    };
+    this.collectionService.createRoute(payload).subscribe({
+      next: (response) => {
+        this.isSavingQuickRoute = false;
+        const route = response.data[0];
+        if (!route) return;
+        this.collectionRoutes = [...this.collectionRoutes, route]
+          .sort((left, right) => left.name.localeCompare(right.name));
+        this.customerForm.collection_route_id = route.id;
+        offcanvas.close('Created');
+        void Swal.fire('Route created', 'The new route was created and selected for this customer.', 'success');
+      },
+      error: (error) => {
+        this.isSavingQuickRoute = false;
+        void Swal.fire('Route could not be created', this.apiErrorMessage(error, 'Check the route details and try again.'), 'error');
+      }
+    });
+  }
+
+  selectedCollectionArea(): CollectionArea | null {
+    return this.collectionAreas.find((area) => area.id === this.customerForm.collection_area_id) ?? null;
+  }
+
+  private syncCustomerAreaFromRoute(): void {
+    if (!this.customerForm.collection_route_id) return;
+    const route = this.collectionRoutes.find((item) => item.id === this.customerForm.collection_route_id);
+    this.customerForm.collection_area_id = route?.area_id ?? '';
+  }
+
+  private openQuickCollectionPanel(content: TemplateRef<unknown>): void {
+    const ref = this.offcanvasService.open(content, {
+      position: 'end',
+      backdrop: false,
+      panelClass: 'custom-subscription-offcanvas'
+    });
+    this.isQuickCollectionPanelOpen = true;
+    ref.closed.subscribe(() => this.isQuickCollectionPanelOpen = false);
+    ref.dismissed.subscribe(() => this.isQuickCollectionPanelOpen = false);
+  }
+
+  private collectionSetupLoadFailed(): void {
+    this.collectionSetupLoading = false;
+    void Swal.fire('Collection setup unavailable', 'Areas and routes could not be loaded.', 'warning');
+  }
+
+  private apiErrorMessage(error: any, fallback: string): string {
+    return error?.error?.detail ?? error?.error?.message ?? fallback;
   }
 
   get defaultPlanRequired(): boolean {
@@ -1025,8 +1190,11 @@ export class CustomersComponent implements OnInit {
       room_pricing_mode: customer.room_pricing_mode,
       caretaker_name: customer.caretaker_name,
       caretaker_phone: customer.caretaker_phone,
+      collection_route_id: customer.collection_route_id,
+      collection_area_id: '',
       status: customer.status
     };
+    this.syncCustomerAreaFromRoute();
     this.customerRooms = customer.rooms.map((room) => ({ ...room }));
     this.availablePropertyUnits = [];
     if (customer.property_id) {
@@ -1343,6 +1511,7 @@ export class CustomersComponent implements OnInit {
       caretaker_name: null,
       caretaker_phone: null,
       rooms: [],
+      collection_route_id: this.customerForm.collection_route_id || null,
       status: this.customerForm.status
     };
     this.isSaving = true;
@@ -1551,6 +1720,7 @@ export class CustomersComponent implements OnInit {
         uses_default_pricing: room.uses_default_pricing,
         account_status: room.account_status
       })),
+      collection_route_id: customer.collection_route_id || null,
       status
     };
   }
@@ -1639,12 +1809,13 @@ export class CustomersComponent implements OnInit {
         uses_default_pricing: room.uses_default_pricing,
         account_status: room.account_status
       })),
+      collection_route_id: customer.collection_route_id ?? '',
       status: customer.status,
       date_added: customer.date_entered
     };
   }
 
-  private emptyForm(): ClientForm {
+  private emptyForm(): CustomerForm {
     return {
       name: '',
       phone_no: '',
@@ -1664,8 +1835,29 @@ export class CustomersComponent implements OnInit {
       room_pricing_mode: null,
       caretaker_name: '',
       caretaker_phone: '',
+      collection_area_id: '',
+      collection_route_id: '',
       status: 'Active'
     };
+  }
+
+  private emptyQuickAreaForm(): CollectionAreaPayload {
+    return {
+      area_code: null,
+      name: '',
+      description: null,
+      location: null,
+      latitude: null,
+      longitude: null,
+      place_id: null,
+      service_model: 'DIRECT',
+      contracting_organisation_id: null,
+      status: 'Active'
+    };
+  }
+
+  private emptyQuickRouteForm(): CollectionRoutePayload {
+    return { area_id: '', area_code: '', name: '', vehicle_id: null, status: 'Active' };
   }
 
   private emptyQuickPropertyForm(propertyType: 'APARTMENT' | 'RENTAL'): PropertyPayload {

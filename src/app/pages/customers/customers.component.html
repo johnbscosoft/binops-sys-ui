@@ -533,6 +533,45 @@
         </div>
         }
         <div class="col-12 col-md-6">
+          <label for="customer-collection-area" class="form-label">Zone / Area</label>
+          <ng-select id="customer-collection-area" name="collection_area_id"
+            [ngModel]="customerForm.collection_area_id"
+            (ngModelChange)="onCollectionAreaSelection($event, quickAreaOffcanvas)"
+            [disabled]="collectionSetupLoading"
+            [loading]="collectionSetupLoading"
+            [searchable]="true"
+            [clearable]="true"
+            placeholder="Select or add a zone / area">
+            @for (area of availableCollectionAreas; track area.id) {
+              <ng-option [value]="area.id">{{ area.area_code }} — {{ area.name }}</ng-option>
+            }
+            <ng-option [value]="quickAreaOptionValue">＋ Add New Zone / Area...</ng-option>
+          </ng-select>
+          <div class="form-text">Choose the service area before selecting its route.</div>
+        </div>
+        <div class="col-12 col-md-6">
+          <label for="customer-collection-route" class="form-label">
+            Collection Route
+            @if (customerForm.collection_area_id) { <span class="text-danger">*</span> }
+          </label>
+          <ng-select id="customer-collection-route" name="collection_route_id"
+            [ngModel]="customerForm.collection_route_id"
+            (ngModelChange)="onCollectionRouteSelection($event, quickRouteOffcanvas)"
+            [disabled]="!customerForm.collection_area_id || collectionSetupLoading"
+            [searchable]="true"
+            [clearable]="true"
+            [required]="!!customerForm.collection_area_id"
+            placeholder="Select or add a route">
+            @for (route of availableCollectionRoutes; track route.id) {
+              <ng-option [value]="route.id">{{ route.route_code || route.name }} — {{ route.name }}</ng-option>
+            }
+            <ng-option [value]="quickRouteOptionValue">＋ Add New Route...</ng-option>
+          </ng-select>
+          @if (customerForm.collection_area_id && !availableCollectionRoutes.length) {
+            <div class="form-text text-warning">No route exists for this area yet. Add one here.</div>
+          }
+        </div>
+        <div class="col-12 col-md-6">
           <label for="customer-number-of-bags" class="form-label">Number of Bags</label>
           <input
             id="customer-number-of-bags"
@@ -817,6 +856,87 @@
       </div>
     </div>
     </fieldset>
+  </form>
+</ng-template>
+
+<ng-template #quickAreaOffcanvas let-offcanvas>
+  <div class="d-flex align-items-center bg-primary bg-gradient p-3 offcanvas-header">
+    <div>
+      <h5 class="m-0 text-white">New Zone / Area</h5>
+      <small class="text-white-50">Create it and select it for this customer</small>
+    </div>
+    <button type="button" class="btn-close btn-close-white ms-auto" aria-label="Close"
+      [disabled]="isSavingQuickArea" (click)="offcanvas.dismiss('Close')"></button>
+  </div>
+  <form #quickAreaFormRef="ngForm" class="d-flex flex-column flex-grow-1 overflow-hidden"
+    (ngSubmit)="saveQuickArea(offcanvas)">
+    <div class="offcanvas-body overflow-auto">
+      <div class="mb-3">
+        <label for="quick-area-name" class="form-label">Area Name <span class="text-danger">*</span></label>
+        <input id="quick-area-name" name="quickAreaName" class="form-control"
+          [(ngModel)]="quickAreaForm.name" required minlength="2" maxlength="160"
+          placeholder="Enter zone or area name">
+      </div>
+      <div class="mb-3">
+        <label for="quick-area-location" class="form-label">Location</label>
+        <input id="quick-area-location" name="quickAreaLocation" class="form-control"
+          [(ngModel)]="quickAreaForm.location" maxlength="500" placeholder="Optional area location">
+      </div>
+      <div>
+        <label for="quick-area-description" class="form-label">Description</label>
+        <textarea id="quick-area-description" name="quickAreaDescription" class="form-control" rows="4"
+          [(ngModel)]="quickAreaForm.description" maxlength="2000"
+          placeholder="Optional service-area description"></textarea>
+      </div>
+    </div>
+    <div class="border-top p-3 mt-auto bg-body">
+      <div class="d-flex gap-2">
+        <button type="button" class="btn btn-light w-50" [disabled]="isSavingQuickArea"
+          (click)="offcanvas.dismiss('Cancel')">Cancel</button>
+        <button type="submit" class="btn btn-success w-50"
+          [disabled]="quickAreaFormRef.invalid || isSavingQuickArea">
+          @if (isSavingQuickArea) { <span class="spinner-border spinner-border-sm me-1"></span> }
+          Create &amp; Select
+        </button>
+      </div>
+    </div>
+  </form>
+</ng-template>
+
+<ng-template #quickRouteOffcanvas let-offcanvas>
+  <div class="d-flex align-items-center bg-primary bg-gradient p-3 offcanvas-header">
+    <div>
+      <h5 class="m-0 text-white">New Collection Route</h5>
+      <small class="text-white-50">Create a route inside the selected area</small>
+    </div>
+    <button type="button" class="btn-close btn-close-white ms-auto" aria-label="Close"
+      [disabled]="isSavingQuickRoute" (click)="offcanvas.dismiss('Close')"></button>
+  </div>
+  <form #quickRouteFormRef="ngForm" class="d-flex flex-column flex-grow-1 overflow-hidden"
+    (ngSubmit)="saveQuickRoute(offcanvas)">
+    <div class="offcanvas-body overflow-auto">
+      <div class="mb-3">
+        <label class="form-label">Zone / Area</label>
+        <div class="form-control bg-light">{{ selectedCollectionArea()?.area_code }} — {{ selectedCollectionArea()?.name }}</div>
+      </div>
+      <div>
+        <label for="quick-route-name" class="form-label">Route Name <span class="text-danger">*</span></label>
+        <input id="quick-route-name" name="quickRouteName" class="form-control"
+          [(ngModel)]="quickRouteForm.name" required minlength="2" maxlength="160"
+          placeholder="Enter collection route name">
+      </div>
+    </div>
+    <div class="border-top p-3 mt-auto bg-body">
+      <div class="d-flex gap-2">
+        <button type="button" class="btn btn-light w-50" [disabled]="isSavingQuickRoute"
+          (click)="offcanvas.dismiss('Cancel')">Cancel</button>
+        <button type="submit" class="btn btn-success w-50"
+          [disabled]="quickRouteFormRef.invalid || isSavingQuickRoute">
+          @if (isSavingQuickRoute) { <span class="spinner-border spinner-border-sm me-1"></span> }
+          Create &amp; Select
+        </button>
+      </div>
+    </div>
   </form>
 </ng-template>
 
