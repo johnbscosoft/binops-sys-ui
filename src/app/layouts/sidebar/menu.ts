@@ -21,7 +21,8 @@ export const MENU: MenuItem[] = [
   },
   menu(10, 'Dashboard', 'ri-dashboard-2-line', '/dashboard', [
     ['Overview', 'overview'],
-    ['Key Metrics', 'key-metrics']
+    ['Key Metrics', 'key-metrics'],
+    ['Operations Dashboard', 'operations']
   ]),
   {
     id: 20,
@@ -61,7 +62,6 @@ export const MENU: MenuItem[] = [
   menu(40, 'Operations', 'ri-recycle-line', '/collections', [
     ['Schedules', 'schedules'],
     ['Daily Operations', 'daily-operations'],
-    ['Operations Dashboard', 'dashboard'],
     ['Reports', 'reports'],
     ['Areas & Routes', 'setup'],
     ['Vehicles & Drivers', 'fleet-crew'],

@@ -60,7 +60,8 @@ const routes: Routes = [
     },
     // Waste Collection placeholders retained in source but not exposed until implemented.
     // { path: 'collections/dashboard', component: BlankPageComponent },
-    { path: 'collections/dashboard', component: OperationsDashboardComponent },
+    { path: 'dashboard/operations', component: OperationsDashboardComponent },
+    { path: 'collections/dashboard', redirectTo: 'dashboard/operations', pathMatch: 'full' },
     { path: 'collections/daily-operations', component: DailyJobsComponent },
     { path: 'collections/daily-jobs', redirectTo: 'collections/daily-operations', pathMatch: 'full' },
     { path: 'collections/todays-pickups', redirectTo: 'collections/daily-operations', pathMatch: 'full' },
