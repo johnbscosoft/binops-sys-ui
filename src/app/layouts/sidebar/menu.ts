@@ -58,14 +58,18 @@ export const MENU: MenuItem[] = [
     ['Subscription Plans', 'plans'],
     // ['Renewal History', 'renewal-history']
   ]),
-  menu(40, 'Waste Collection Operations', 'ri-recycle-line', '/collections', [
+  menu(40, 'Operations', 'ri-recycle-line', '/collections', [
+    ['Schedules', 'schedules'],
+    ['Daily Operations', 'daily-operations'],
+    ['Operations Dashboard', 'dashboard'],
+    ['Reports', 'reports'],
     ['Areas & Routes', 'setup'],
     ['Vehicles & Drivers', 'fleet-crew'],
     // Not yet implemented:
     // ['Dashboard', 'dashboard'],
-    ['Daily Jobs', 'daily-jobs'],
-    ['Today’s Pickups', 'todays-pickups'],
-    ['Schedules', 'schedules'],
+    
+    
+   
     // ['Missed Collections', 'missed-collections'],
     // ['Reports', 'reports'],
   ]),

@@ -1,0 +1,32 @@
+<app-breadcrumbs title="Operations Dashboard" [breadcrumbItems]="[{ label: 'Operations' }, { label: 'Dashboard', active: true }]"></app-breadcrumbs>
+
+<section class="operations-hero mb-4">
+  <div class="hero-copy">
+    <span class="eyebrow">Daily command centre</span>
+    <h2>Operations Dashboard</h2>
+    <p>Track scheduled work, pickup completion and route exceptions from one live operational view.</p>
+    <div class="d-flex flex-wrap align-items-center gap-2 mt-3"><span class="badge rounded-pill bg-white text-success"><i class="ri-circle-fill me-1 live-dot"></i>Live operations</span><span class="badge rounded-pill hero-badge">{{ completionRate }}% complete</span><button type="button" class="btn btn-sm hero-refresh" [disabled]="loading" (click)="load()" title="Refresh dashboard" aria-label="Refresh operations dashboard">@if (loading) { <span class="spinner-border spinner-border-sm me-1"></span>Refreshing… } @else { <i class="ri-refresh-line me-1"></i>Refresh }</button></div>
+  </div>
+  <div class="hero-summary">
+    <div><label for="dashboardDate">Reporting date</label><input id="dashboardDate" type="date" class="form-control form-control-sm" [(ngModel)]="date" (change)="load()"><strong>{{ reportingDate }}</strong></div>
+    <div><span>Last refreshed</span><strong>{{ lastRefreshed || 'Not refreshed' }}</strong><span class="mt-3">Pending work</span><strong>{{ pending }} pickup(s)</strong></div>
+  </div>
+</section>
+
+<div class="row g-3 mb-4">
+  @for (metric of metrics; track metric.label) {
+    <div class="col-xl-3 col-md-6"><article class="card metric-card h-100 mb-0"><div class="card-body"><div class="d-flex align-items-start justify-content-between gap-3"><div><p class="metric-label mb-2">{{ metric.label }}</p><h3 class="metric-value mb-2">{{ metric.value }}</h3></div><span class="metric-icon bg-{{ metric.tone }}-subtle text-{{ metric.tone }}"><i [class]="metric.icon"></i></span></div><span class="text-muted fs-12">{{ metric.helper }}</span></div></article></div>
+  }
+</div>
+
+@if (loading) { <div class="card"><div class="card-body text-center py-5"><span class="spinner-border text-success"></span><p class="text-muted mt-2 mb-0">Loading live operations…</p></div></div> } @else {
+  <div class="row g-3 mb-4">
+    <div class="col-xxl-8"><article class="card h-100 mb-0"><div class="card-header dashboard-card-header"><div><span class="section-kicker">Seven-day trend</span><h4 class="card-title mb-1">Scheduled versus completed pickups</h4><p class="text-muted mb-0">Daily service delivery ending on the selected reporting date.</p></div><span class="badge bg-success-subtle text-success">{{ completionRate }}% today</span></div><div class="card-body pt-2"><apx-chart [series]="trendChart.series" [chart]="trendChart.chart" [colors]="trendChart.colors" [dataLabels]="trendChart.dataLabels" [stroke]="trendChart.stroke" [fill]="trendChart.fill" [xaxis]="trendChart.xaxis" [yaxis]="trendChart.yaxis" [grid]="trendChart.grid" [legend]="trendChart.legend"></apx-chart></div></article></div>
+    <div class="col-xxl-4"><article class="card h-100 mb-0"><div class="card-header dashboard-card-header"><div><span class="section-kicker">Selected date</span><h4 class="card-title mb-1">Pickup status</h4><p class="text-muted mb-0">Distribution of all scheduled collections.</p></div></div><div class="card-body pt-0"><apx-chart [series]="statusChart.series" [chart]="statusChart.chart" [labels]="statusChart.labels" [colors]="statusChart.colors" [dataLabels]="statusChart.dataLabels" [legend]="statusChart.legend" [stroke]="statusChart.stroke" [plotOptions]="statusChart.plotOptions"></apx-chart></div></article></div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-xl-8"><article class="card h-100 mb-0"><div class="card-header dashboard-card-header"><div><span class="section-kicker">Live dispatch</span><h4 class="card-title mb-1">Route activity</h4><p class="text-muted mb-0">Completion progress and exceptions by collection route.</p></div><span class="badge bg-primary-subtle text-primary">{{ routeProgress.length }} route(s)</span></div><div class="card-body p-0"><div class="table-responsive"><table class="table align-middle mb-0 route-table"><thead class="table-light"><tr><th>Route and area</th><th>Stops</th><th>Completed</th><th>Missed</th><th>Progress</th><th>Status</th></tr></thead><tbody>@for (route of routeProgress; track route.route) { <tr><td><div class="fw-semibold">{{ route.route }}</div><small class="text-muted">{{ route.area }}</small></td><td>{{ route.total }}</td><td>{{ route.completed }}</td><td>{{ route.missed }}</td><td class="route-progress-cell"><div class="d-flex justify-content-between fs-12 mb-1"><span>{{ route.completed }}/{{ route.total }}</span><span>{{ route.percent }}%</span></div><div class="progress progress-sm"><div class="progress-bar" [class.bg-danger]="route.missed" [style.width.%]="route.percent"></div></div></td><td><span class="badge" [ngClass]="routeStatusClass(route)">{{ routeStatus(route) }}</span></td></tr> } @empty { <tr><td colspan="6" class="text-center text-muted py-5">No route activity for this date.</td></tr> }</tbody></table></div></div></article></div>
+    <div class="col-xl-4"><article class="card h-100 mb-0"><div class="card-header dashboard-card-header"><div><span class="section-kicker">Attention needed</span><h4 class="card-title mb-1">Service exceptions</h4><p class="text-muted mb-0">Missed collections requiring follow-up.</p></div><span class="alert-count">{{ missedPickups.length }}</span></div><div class="card-body"><div class="alert-list">@for (pickup of missedPickups; track pickup.id) { <div class="operation-alert"><span class="alert-icon bg-danger-subtle text-danger"><i class="ri-alarm-warning-line"></i></span><div><h6 class="mb-1">{{ pickup.customer_name }}</h6><p class="text-muted fs-12 mb-0">{{ pickup.customer_code }} · {{ pickup.route_name }} · {{ pickup.status }}</p></div></div> } @empty { <div class="empty-success"><i class="ri-checkbox-circle-line"></i><h6>No service exceptions</h6><p class="text-muted mb-0">All recorded pickups are currently on track.</p></div> }</div></div></article></div>
+  </div>
+}

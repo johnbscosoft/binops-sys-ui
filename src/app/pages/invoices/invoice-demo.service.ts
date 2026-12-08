@@ -5,6 +5,7 @@ import { environment } from '../../../environments/environment';
 
 export type InvoiceStatus = 'Draft' | 'Issued' | 'Partially Paid' | 'Paid' | 'Overdue' | 'Cancelled';
 export interface InvoiceLine { description: string; quantity: number; unitPrice: number; amount?: number; }
+interface CollectionBillingRecord { description: string; calculated_amount: number; }
 export interface DemoInvoice { id: string; invoiceNumber: string; customer: string; customerCode: string; customerEmail: string; customerLocation: string; issueDate: string; dueDate: string; status: InvoiceStatus; currency: string; notes?: string; termsAndConditions?: string; paymentInstructions?: string; lines: InvoiceLine[]; subtotal: number; taxAmount: number; totalAmount: number; }
 export interface InvoiceCreatePayload { customer_id: number; issue_date: string; due_date: string; status: 'Draft' | 'Issued'; notes?: string; lines: Array<{ description: string; quantity: number; unit_price: number }>; }
 interface ApiResponse<T> { status: boolean; status_code: number; message: string; data: T[]; }
@@ -15,6 +16,7 @@ export class InvoiceDemoService {
   constructor(private readonly http: HttpClient) {}
   list(): Observable<DemoInvoice[]> { return this.http.get<ApiResponse<unknown>>(this.endpoint).pipe(map(response => response.data.map(value => this.toInvoice(value as Record<string, unknown>)))); }
   get(id: string): Observable<DemoInvoice> { return this.http.get<ApiResponse<unknown>>(`${this.endpoint}/${id}`).pipe(map(response => this.toInvoice(response.data[0] as Record<string, unknown>))); }
+  customerLines(customerId: number): Observable<InvoiceLine[]> { return this.http.get<ApiResponse<CollectionBillingRecord>>(`${environment.apiUrl}/collection-billing`, { params: { customer_id: customerId, billing_status: 'Unbilled' } }).pipe(map(response => response.data.map(record => ({ description: record.description, quantity: 1, unitPrice: Number(record.calculated_amount), amount: Number(record.calculated_amount) })))); }
   create(payload: InvoiceCreatePayload): Observable<DemoInvoice> { return this.http.post<ApiResponse<unknown>>(this.endpoint, payload).pipe(map(response => this.toInvoice(response.data[0] as Record<string, unknown>))); }
   generateDrafts(billingMonth: string): Observable<DemoInvoice[]> { return this.http.post<ApiResponse<unknown>>(`${this.endpoint}/generate-drafts`, { billing_month: billingMonth }).pipe(map(response => response.data.map(value => this.toInvoice(value as Record<string, unknown>)))); }
   delete(id: string): Observable<void> { return this.http.delete<ApiResponse<unknown>>(`${this.endpoint}/${id}`).pipe(map(() => void 0)); }

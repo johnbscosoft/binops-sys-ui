@@ -16,7 +16,8 @@ import { VehiclesComponent } from './vehicles/vehicles.component';
 import { StaffDesignationsComponent } from './staff-designations/staff-designations.component';
 import { SchedulesComponent } from './schedules/schedules.component';
 import { DailyJobsComponent } from './daily-jobs/daily-jobs.component';
-import { TodaysPickupsComponent } from './todays-pickups/todays-pickups.component';
+import { OperationsDashboardComponent } from './operations-dashboard/operations-dashboard.component';
+import { OperationsReportsComponent } from './operations-reports/operations-reports.component';
 import { InvoiceListComponent } from './invoices/invoice-list.component';
 import { InvoiceCreateComponent } from './invoices/invoice-create.component';
 import { InvoiceDetailsComponent } from './invoices/invoice-details.component';
@@ -59,8 +60,11 @@ const routes: Routes = [
     },
     // Waste Collection placeholders retained in source but not exposed until implemented.
     // { path: 'collections/dashboard', component: BlankPageComponent },
-    { path: 'collections/daily-jobs', component: DailyJobsComponent },
-    { path: 'collections/todays-pickups', component: TodaysPickupsComponent },
+    { path: 'collections/dashboard', component: OperationsDashboardComponent },
+    { path: 'collections/daily-operations', component: DailyJobsComponent },
+    { path: 'collections/daily-jobs', redirectTo: 'collections/daily-operations', pathMatch: 'full' },
+    { path: 'collections/todays-pickups', redirectTo: 'collections/daily-operations', pathMatch: 'full' },
+    { path: 'collections/reports', component: OperationsReportsComponent },
     { path: 'collections/schedules', component: SchedulesComponent },
     { path: 'collections/fleet-crew', component: VehiclesComponent },
     // { path: 'collections/missed-collections', component: BlankPageComponent },

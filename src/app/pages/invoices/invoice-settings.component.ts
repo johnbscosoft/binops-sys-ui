@@ -15,7 +15,7 @@ export class InvoiceSettingsComponent implements OnInit {
   readonly currencies = ['UGX', 'USD', 'KES', 'TZS'];
   readonly dueDays = [0, 7, 14, 30, 45, 60];
   constructor(private readonly service: InvoiceSettingsService, private readonly companyService: CompanySettingsService, private readonly router: Router) { this.settings = this.service.getCached(); }
-  ngOnInit(): void { this.loadCompany(); this.service.load().subscribe({ next: settings => this.settings = settings, error: () => void Swal.fire('Unable to load invoice settings', 'Invoice settings could not be loaded.', 'error') }); }
+  ngOnInit(): void { this.loadCompany(); this.service.load().subscribe({ next: settings => this.settings = settings, error: () => this.settings = this.service.getCached() }); }
   loadCompany(): void {
     this.loadingCompany = true;
     this.companyError = '';

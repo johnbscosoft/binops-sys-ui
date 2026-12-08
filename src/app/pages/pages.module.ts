@@ -43,7 +43,8 @@ import { VehiclesComponent } from './vehicles/vehicles.component';
 import { StaffDesignationsComponent } from './staff-designations/staff-designations.component';
 import { SchedulesComponent } from './schedules/schedules.component';
 import { DailyJobsComponent } from './daily-jobs/daily-jobs.component';
-import { TodaysPickupsComponent } from './todays-pickups/todays-pickups.component';
+import { OperationsDashboardComponent } from './operations-dashboard/operations-dashboard.component';
+import { OperationsReportsComponent } from './operations-reports/operations-reports.component';
 import { InvoiceListComponent } from './invoices/invoice-list.component';
 import { InvoiceCreateComponent } from './invoices/invoice-create.component';
 import { InvoiceDetailsComponent } from './invoices/invoice-details.component';
@@ -51,7 +52,7 @@ import { InvoiceSettingsComponent } from './invoices/invoice-settings.component'
 
 
 @NgModule({
-  declarations: [CustomersComponent, PropertiesComponent, CustomerReportsComponent, CompanySettingsComponent, SubscriptionsComponent, UsersComponent, ContractsComponent, AuthenticationSettingsComponent, ClientCategoriesComponent, CollectionSetupComponent, StaffComponent, VehiclesComponent, StaffDesignationsComponent, SchedulesComponent, DailyJobsComponent, TodaysPickupsComponent, InvoiceListComponent, InvoiceCreateComponent, InvoiceDetailsComponent, InvoiceSettingsComponent],
+  declarations: [CustomersComponent, PropertiesComponent, CustomerReportsComponent, CompanySettingsComponent, SubscriptionsComponent, UsersComponent, ContractsComponent, AuthenticationSettingsComponent, ClientCategoriesComponent, CollectionSetupComponent, StaffComponent, VehiclesComponent, StaffDesignationsComponent, SchedulesComponent, DailyJobsComponent, OperationsDashboardComponent, OperationsReportsComponent, InvoiceListComponent, InvoiceCreateComponent, InvoiceDetailsComponent, InvoiceSettingsComponent],
   imports: [
     CommonModule,
     FormsModule,

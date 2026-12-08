@@ -1,1 +1,75 @@
-<app-breadcrumbs title="Daily Jobs" [breadcrumbItems]="[{label:'Waste Collection Operations'},{label:'Daily Jobs',active:true}]"></app-breadcrumbs><div class="card"><div class="card-header"><h5>Generate Daily Job</h5></div><div class="card-body"><div class="row g-3"><div class="col-md-5"><ng-select [items]="schedules" bindLabel="schedule_code" bindValue="id" [(ngModel)]="schedule_id" placeholder="Select schedule"></ng-select></div><div class="col-md-3"><input type="date" class="form-control" [(ngModel)]="job_date"></div><div class="col-md-2"><button class="btn btn-success" [disabled]="!schedule_id" (click)="generate()">Generate Job</button></div></div><hr><table class="table"><thead><tr><th>Job Code</th><th>Date</th><th>Today’s Pickups</th><th>Status</th></tr></thead><tbody>@for(job of jobs;track job.id){<tr><td>{{job.job_code}}</td><td>{{job.job_date}}</td><td><button class="btn btn-link p-0" (click)="openPickups(job,pickupsModal)">{{job.todays_pickups_count}}</button></td><td>{{job.status}}</td></tr>}@empty{<tr><td colspan="4" class="text-center">No daily jobs.</td></tr>}</tbody></table></div></div><ng-template #pickupsModal let-modal><div class="modal-header"><div><h5 class="modal-title mb-1">Today’s Pickups</h5><span class="text-muted">{{selectedJob?.job_code}}</span></div><button class="btn-close" (click)="modal.dismiss()"></button></div><div class="modal-body"><table class="table align-middle"><thead><tr><th>#</th><th>Customer</th><th>Phone</th><th>Location</th><th>Status</th></tr></thead><tbody>@for(pickup of pickups;track pickup.id){<tr><td>{{pickup.pickup_order}}</td><td><div class="fw-medium">{{pickup.customer_name}}</div><small class="text-muted">{{pickup.customer_code}}</small></td><td>{{pickup.phone_number||'—'}}</td><td>{{pickup.location||'—'}}</td><td>{{pickup.status}}</td></tr>}@empty{<tr><td colspan="5" class="text-center text-muted">Loading today’s pickups…</td></tr>}</tbody></table></div><div class="modal-footer"><button class="btn btn-light" (click)="modal.close()">Close</button></div></ng-template>
+<app-breadcrumbs title="Daily Operations" [breadcrumbItems]="[{ label: 'Operations' }, { label: 'Daily Operations', active: true }]"></app-breadcrumbs>
+
+<div class="row g-3 mb-3">
+  <div class="col-md-4">
+    <div class="card h-100 mb-0"><div class="card-body"><div class="d-flex justify-content-between"><div><p class="text-muted mb-1">Jobs on selected date</p><h3 class="mb-0">{{ jobsForDate.length }}</h3></div><i class="ri-briefcase-4-line fs-2 text-primary"></i></div></div></div>
+  </div>
+  <div class="col-md-4">
+    <div class="card h-100 mb-0"><div class="card-body"><div class="d-flex justify-content-between"><div><p class="text-muted mb-1">Total pickups</p><h3 class="mb-0">{{ pickups.length }}</h3></div><i class="ri-map-pin-time-line fs-2 text-info"></i></div></div></div>
+  </div>
+  <div class="col-md-4">
+    <div class="card h-100 mb-0"><div class="card-body"><div class="d-flex justify-content-between"><div><p class="text-muted mb-1">Pending pickups</p><h3 class="mb-0">{{ pendingPickups }}</h3></div><i class="ri-time-line fs-2 text-warning"></i></div></div></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h5 class="mb-0">Daily operations</h5></div>
+  <div class="card-body">
+    <div class="row g-3 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label">Operations date</label>
+        <input type="date" class="form-control" [(ngModel)]="date" (change)="onDateChange()">
+      </div>
+      <div class="col-md-5">
+        <label class="form-label">Schedule</label>
+        <ng-select [items]="schedules" bindValue="id" [(ngModel)]="scheduleId" (ngModelChange)="onScheduleChange()" placeholder="Select schedule">
+          <ng-template ng-label-tmp let-item="item">{{ item.schedule_code }} — {{ item.area_name }} / {{ item.route_name }}</ng-template>
+          <ng-template ng-option-tmp let-item="item"><div class="fw-medium">{{ item.schedule_code }} — {{ item.area_name }} / {{ item.route_name }}</div><small class="text-muted">{{ item.collection_days.join(', ') }}</small></ng-template>
+        </ng-select>
+        @if (selectedSchedule) { <small class="text-muted d-block mt-1">{{ selectedSchedule.collection_days.join(', ') }} · {{ selectedSchedule.start_date | date:'mediumDate' }} — {{ selectedSchedule.end_date | date:'mediumDate' }}</small> }
+      </div>
+      <div class="col-md-3">
+        <button class="btn btn-success w-100" [disabled]="!canGenerate || generating" (click)="generate()">
+          @if (generating) { <span class="spinner-border spinner-border-sm me-1"></span>Generating… } @else { <i class="ri-add-line me-1"></i>Generate Job }
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center"><div><h5 class="mb-1">Daily Jobs</h5><p class="text-muted mb-0">Jobs scheduled for {{ date | date:'mediumDate' }}.</p></div><span class="badge bg-primary-subtle text-primary">{{ jobsForDate.length }} job(s)</span></div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light"><tr><th>Job Code</th><th>Date</th><th>Pickups</th><th>Status</th><th class="text-end">Action</th></tr></thead>
+        <tbody>
+          @if (loadingJobs) { <tr><td colspan="5" class="text-center text-muted py-4"><span class="spinner-border spinner-border-sm me-2"></span>Loading jobs…</td></tr> }
+          @for (job of jobsForDate; track job.id) {
+            <tr [class.table-active]="selectedJobCode === job.job_code"><td class="fw-medium">{{ job.job_code }}</td><td>{{ job.job_date | date:'mediumDate' }}</td><td>{{ job.todays_pickups_count }}</td><td><span class="badge" [ngClass]="statusClass(job.status)">{{ job.status }}</span></td><td class="text-end"><button class="btn btn-sm btn-soft-primary" (click)="showJobPickups(job)">View Pickups</button></td></tr>
+          } @empty { @if (!loadingJobs) { <tr><td colspan="5" class="text-center text-muted py-4">No jobs for this date.</td></tr> } }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div><h5 class="mb-1">Pickups</h5><p class="text-muted mb-0">@if (selectedJobCode) { Showing {{ selectedJobCode }} } @else { All pickups for {{ date | date:'mediumDate' }} }</p></div>
+    <div class="d-flex align-items-center gap-2"><span class="badge bg-info-subtle text-info">{{ visiblePickups.length }} pickup(s)</span>@if (selectedJobCode) { <button class="btn btn-sm btn-light" (click)="clearJobFilter()">Show all jobs</button> }</div>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead class="table-light"><tr><th>Job</th><th>#</th><th>Customer</th><th>Phone</th><th>Location</th><th>Status</th></tr></thead>
+        <tbody>
+          @if (loadingPickups) { <tr><td colspan="6" class="text-center text-muted py-4"><span class="spinner-border spinner-border-sm me-2"></span>Loading pickups…</td></tr> }
+          @for (pickup of visiblePickups; track pickup.id) {
+            <tr><td class="fw-medium">{{ pickup.job_code }}</td><td>{{ pickup.pickup_order }}</td><td><div class="fw-medium">{{ pickup.customer_name }}</div><small class="text-muted">{{ pickup.customer_code }}</small></td><td>{{ pickup.phone_number || '—' }}</td><td>{{ pickup.location || '—' }}</td><td><span class="badge" [ngClass]="statusClass(pickup.status)">{{ pickup.status }}</span></td></tr>
+          } @empty { @if (!loadingPickups) { <tr><td colspan="6" class="text-center text-muted py-4">No pickups for this date.</td></tr> } }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

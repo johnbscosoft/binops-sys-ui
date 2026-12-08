@@ -9,7 +9,7 @@ export class InvoiceListComponent implements OnInit {
   readonly statuses: Array<'All' | InvoiceStatus> = ['All', 'Draft', 'Issued', 'Partially Paid', 'Paid', 'Overdue', 'Cancelled'];
   constructor(private readonly invoices: InvoiceDemoService, private readonly router: Router) {}
   ngOnInit(): void { this.load(); }
-  load(): void { this.loading = true; this.invoices.list().subscribe({ next: records => { this.records = records; this.loading = false; }, error: () => { this.loading = false; void Swal.fire('Unable to load invoices', 'Invoices could not be loaded. Please try again.', 'error'); } }); }
+  load(): void { this.loading = true; this.invoices.list().subscribe({ next: records => { this.records = records; this.loading = false; }, error: () => { this.records = []; this.loading = false; } }); }
   get filteredRecords(): DemoInvoice[] { const term = this.search.trim().toLowerCase(); return this.records.filter(item => (!term || [item.invoiceNumber, item.customer, item.customerCode].some(value => value.toLowerCase().includes(term))) && (this.status === 'All' || item.status === this.status)); }
   total(item: DemoInvoice): number { return this.invoices.total(item); }
   badge(status: InvoiceStatus): string { return ({ Paid: 'bg-success-subtle text-success', Issued: 'bg-primary-subtle text-primary', Pending: 'bg-warning-subtle text-warning', Overdue: 'bg-danger-subtle text-danger', Draft: 'bg-secondary-subtle text-secondary', 'Partially Paid': 'bg-info-subtle text-info', Cancelled: 'bg-dark-subtle text-dark' } as Record<string, string>)[status] ?? 'bg-secondary-subtle text-secondary'; }

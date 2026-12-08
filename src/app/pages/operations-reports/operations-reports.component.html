@@ -1,0 +1,20 @@
+<app-breadcrumbs title="Operations Reports" [breadcrumbItems]="[{ label: 'Operations' }, { label: 'Reports', active: true }]"></app-breadcrumbs>
+
+<div class="card">
+  <div class="card-header"><h5 class="mb-0">Report Filters</h5></div>
+  <div class="card-body"><div class="row g-3 align-items-end">
+    <div class="col-md-3"><label class="form-label">From</label><input type="date" class="form-control" [(ngModel)]="dateFrom"></div>
+    <div class="col-md-3"><label class="form-label">To</label><input type="date" class="form-control" [(ngModel)]="dateTo" [min]="dateFrom"></div>
+    <div class="col-md-2"><label class="form-label">Status</label><select class="form-select" [(ngModel)]="status">@for (item of statuses; track item) { <option [value]="item">{{ item }}</option> }</select></div>
+    <div class="col-md-2"><label class="form-label">Route</label><select class="form-select" [(ngModel)]="route">@for (item of routes; track item) { <option [value]="item">{{ item }}</option> }</select></div>
+    <div class="col-md-2 d-flex gap-2"><button class="btn btn-primary flex-grow-1" (click)="load()">Run</button><button class="btn btn-success" [disabled]="!filteredRecords.length" (click)="exportCsv()" title="Export CSV"><i class="ri-download-2-line"></i></button></div>
+  </div></div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-md-4"><div class="card mb-0"><div class="card-body"><p class="text-muted mb-1">Records</p><h3 class="mb-0">{{ filteredRecords.length }}</h3></div></div></div>
+  <div class="col-md-4"><div class="card mb-0"><div class="card-body"><p class="text-muted mb-1">Completed</p><h3 class="mb-0 text-success">{{ completed }}</h3></div></div></div>
+  <div class="col-md-4"><div class="card mb-0"><div class="card-body"><p class="text-muted mb-1">Missed</p><h3 class="mb-0 text-danger">{{ missed }}</h3></div></div></div>
+</div>
+
+<div class="card"><div class="card-header d-flex justify-content-between"><h5 class="mb-0">Collection History</h5><span class="text-muted">{{ dateFrom | date:'mediumDate' }} — {{ dateTo | date:'mediumDate' }}</span></div><div class="card-body p-0"><div class="table-responsive"><table class="table align-middle mb-0"><thead class="table-light"><tr><th>Date</th><th>Job</th><th>Customer</th><th>Area / Route</th><th>Status</th><th>Bags</th></tr></thead><tbody>@if (loading) { <tr><td colspan="6" class="text-center text-muted py-5"><span class="spinner-border spinner-border-sm me-2"></span>Loading report…</td></tr> } @for (record of filteredRecords; track record.id) { <tr><td>{{ record.job_date | date:'mediumDate' }}</td><td>{{ record.job_code }}</td><td><div class="fw-medium">{{ record.customer_name }}</div><small class="text-muted">{{ record.customer_code }}</small></td><td><div>{{ record.route_name }}</div><small class="text-muted">{{ record.area_name }}</small></td><td>{{ record.status }}</td><td>{{ record.bags_issued }}</td></tr> } @empty { @if (!loading) { <tr><td colspan="6" class="text-center text-muted py-5">No records match this report.</td></tr> } }</tbody></table></div></div></div>
