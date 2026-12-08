@@ -27,7 +27,7 @@ const routes: Routes = [
     {
         path: "",
         pathMatch: "full",
-        redirectTo: "crm"
+        redirectTo: "dashboard/operations"
     },
     {
       path: 'customers/list',
