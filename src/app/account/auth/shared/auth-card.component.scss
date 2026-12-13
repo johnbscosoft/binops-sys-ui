@@ -1,0 +1,26 @@
+@use '../auth-brand' as brand;
+
+app-auth-card {
+  display: block;
+  @include brand.typography;
+  @include brand.branding;
+
+  .auth-page-wrapper {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .auth-company-footer {
+    position: relative;
+    margin-top: auto;
+    padding: 1rem var(--vz-gutter-x, 1.5rem);
+    font-size: 0.75rem;
+    line-height: 1.5;
+  }
+
+  .auth-page-content {
+    padding-bottom: 1.5rem;
+  }
+}

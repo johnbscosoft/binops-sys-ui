@@ -1,5 +1,6 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
 import { Router } from '@angular/router';
+import { NgOtpInputComponent } from 'ng-otp-input';
 import Swal from 'sweetalert2';
 
 import {
@@ -13,6 +14,7 @@ import { TokenStorageService } from '../../../../core/services/token-storage.ser
     selector: 'app-basic',
     templateUrl: './basic.component.html',
     styleUrls: ['./basic.component.scss'],
+    encapsulation: ViewEncapsulation.None,
     standalone: false
 })
 
@@ -21,8 +23,7 @@ import { TokenStorageService } from '../../../../core/services/token-storage.ser
  */
 export class BasicComponent implements OnInit, OnDestroy {
 
-  // set the current year
-  year: number = new Date().getFullYear();
+  @ViewChild('codeInput') private codeInput?: NgOtpInputComponent;
 
   challenge: PendingTwoFactorChallenge | null = null;
   otp = '';
@@ -61,23 +62,14 @@ export class BasicComponent implements OnInit, OnDestroy {
     }
   }
 
-   /**
-   * Confirm Otp Verification
-   */
-    config = {
-      allowNumbersOnly: true,
-      length: 6,
-      isPasswordInput: false,
-      disableAutoFocus: false,
-      placeholder: '',
-      inputStyles: {
-        'width': '52px',
-        'height': '50px'
-      }
-    };
+  readonly config = {
+    allowNumbersOnly: true,
+    length: 6,
+    inputClass: 'form-control'
+  };
 
-  onOtpChange(value: string): void {
-    this.otp = value;
+  onOtpChange(value: string | null): void {
+    this.otp = value ?? '';
   }
 
   confirmOtp(): void {
@@ -130,7 +122,7 @@ export class BasicComponent implements OnInit, OnDestroy {
       },
       error: (error: Error) => {
         this.isVerifying = false;
-        this.otp = '';
+        this.codeInput?.setValue('');
         void Swal.fire({
           title: 'Verification failed',
           text: error.message || 'The verification code is incorrect or expired.',
@@ -154,7 +146,7 @@ export class BasicComponent implements OnInit, OnDestroy {
           return;
         }
         this.updateChallenge(refreshed);
-        this.otp = '';
+        this.codeInput?.setValue('');
         void Swal.fire({
           title: 'Code resent',
           text: this.deliveryDescription,

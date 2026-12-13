@@ -1,54 +1,37 @@
 import { Component, OnInit } from '@angular/core';
 import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
+
 import { AuthApiService } from '../../auth-api.service';
 
 @Component({
-    selector: 'app-basic',
-    templateUrl: './basic.component.html',
-    styleUrls: ['./basic.component.scss'],
-    standalone: false
+  selector: 'app-basic',
+  templateUrl: './basic.component.html',
+  standalone: false
 })
-
-/**
- * Pass-Reset Basic Component
- */
 export class BasicComponent implements OnInit {
-
-  // Login Form
+  readonly signInLink: string = '/auth/signin/basic';
   passresetForm!: UntypedFormGroup;
   submitted = false;
-  fieldTextType!: boolean;
   error = '';
   success = '';
   isLoading = false;
-  returnUrl!: string;
-  // set the current year
-  year: number = new Date().getFullYear();
 
-  constructor(private formBuilder: UntypedFormBuilder, private authApi: AuthApiService) { }
+  constructor(private readonly formBuilder: UntypedFormBuilder, private readonly authApi: AuthApiService) {}
 
   ngOnInit(): void {
-    /**
-     * Form Validatyion
-     */
-     this.passresetForm = this.formBuilder.group({
+    this.passresetForm = this.formBuilder.group({
       email: ['', [Validators.required, Validators.email]]
     });
   }
 
-  // convenience getter for easy access to form fields
-  get f() { return this.passresetForm.controls; }
+  get f() {
+    return this.passresetForm.controls;
+  }
 
-  /**
-   * Form submit
-   */
-   onSubmit() {
+  onSubmit(): void {
     this.submitted = true;
+    if (this.passresetForm.invalid || this.isLoading) return;
 
-    // stop here if form is invalid
-    if (this.passresetForm.invalid) {
-      return;
-    }
     this.isLoading = true;
     this.error = '';
     this.success = '';
@@ -58,10 +41,9 @@ export class BasicComponent implements OnInit {
         this.isLoading = false;
       },
       error: (error: Error) => {
-        this.error = error.message || 'Password reset request failed';
+        this.error = error.message || 'Password reset request failed.';
         this.isLoading = false;
       }
     });
   }
-
 }

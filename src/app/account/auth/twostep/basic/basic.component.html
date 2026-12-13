@@ -1,113 +1,46 @@
-<div class="auth-page-wrapper pt-5">
-    <!-- auth page bg -->
-    <div class="auth-one-bg-position auth-one-bg" id="auth-particles">
-        <div class="bg-overlay"></div>
+<app-auth-card title="Two-factor verification" [description]="deliveryDescription">
+  <form (ngSubmit)="confirmOtp()">
+    <fieldset class="mb-3" aria-describedby="verification-code-expiry">
+      <legend class="form-label fs-13 mb-2">6-digit verification code</legend>
+      <ng-otp-input #codeInput class="verification-code" [config]="config"
+        (onInputChange)="onOtpChange($event)"></ng-otp-input>
+      <p id="verification-code-expiry" class="form-text mb-0" [class.text-danger]="expiresRemaining <= 0">
+        @if (expiresRemaining > 0) {
+          Code expires in {{ formatSeconds(expiresRemaining) }}
+        } @else {
+          Code expired. Request a new code to continue.
+        }
+      </p>
+    </fieldset>
 
-        <div class="shape">
-            <svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1440 120">
-                <path d="M 0,36 C 144,53.6 432,123.2 720,124 C 1008,124.8 1296,56.8 1440,40L1440 140L0 140z"></path>
-            </svg>
-        </div>
+    <button type="submit" class="btn btn-success w-100 mt-2"
+      [disabled]="otp.length !== 6 || isVerifying || expiresRemaining <= 0">
+      @if (isVerifying) {
+        <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+      }
+      Verify and sign in
+    </button>
+
+    <div class="mt-3 text-center">
+      <p class="mb-0">
+        Didn't receive a code?
+        <button type="button" class="btn btn-link login-link fw-semibold p-0 align-baseline"
+          [disabled]="resendRemaining > 0 || isResending" (click)="resendOtp()">
+          @if (isResending) {
+            Sending...
+          } @else if (resendRemaining > 0) {
+            Resend in {{ resendRemaining }}s
+          } @else {
+            Resend code
+          }
+        </button>
+      </p>
     </div>
+  </form>
 
-    <!-- auth page content -->
-    <div class="auth-page-content">
-        <div class="container">
-            <div class="row">
-                <div class="col-lg-12">
-                    <div class="text-center mt-sm-5 mb-4 text-white-50">
-                        <div>
-                            <a routerLink="" class="d-inline-block auth-logo">
-                                <img src="assets/images/logo-light.png" alt="ERISA Cleaning logo" height="72">
-                            </a>
-                        </div>
-                        <p class="mt-3 fs-15 fw-medium">Premium Admin & Dashboard Template</p>
-                    </div>
-                </div>
-            </div>
-            <!-- end row -->
-
-            <div class="row justify-content-center">
-                <div class="col-md-8 col-lg-6 col-xl-5">
-                    <div class="card mt-4 card-bg-fill">
-
-                        <div class="card-body p-4">
-                            <div class="mb-4">
-                                <div class="avatar-lg mx-auto">
-                                    <div class="avatar-title bg-light text-primary display-5 rounded-circle">
-                                        <i class="ri-shield-keyhole-line"></i>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="p-2 mt-4">
-                                <div class="text-muted text-center mb-4 mx-lg-3">
-                                    <h4>Two-Factor Verification</h4>
-                                    <p>{{ deliveryDescription }}</p>
-                                    <small class="text-muted">
-                                      Code expires in {{ formatSeconds(expiresRemaining) }}
-                                    </small>
-                                </div>
-
-                                <form autocomplete="one-time-code" (ngSubmit)="confirmOtp()">
-                                    <div class="row twostep-input">
-                                        <ng-otp-input [config]="config" (onInputChange)="onOtpChange($event)"></ng-otp-input>
-                                    </div>
-                                    <div class="mt-3">
-                                        <button type="submit" class="btn btn-success w-100"
-                                          [disabled]="otp.length !== 6 || isVerifying || expiresRemaining <= 0">
-                                          @if (isVerifying) {
-                                            <span class="spinner-border spinner-border-sm me-1"></span>
-                                          }
-                                          Verify and Sign In
-                                        </button>
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
-                        <!-- end card body -->
-                    </div>
-                    <!-- end card -->
-
-                    <div class="mt-4 text-center">
-                        <p class="mb-2">
-                          Didn't receive a code?
-                          <button type="button" class="btn btn-link fw-semibold p-0 align-baseline"
-                            [disabled]="resendRemaining > 0 || isResending" (click)="resendOtp()">
-                            @if (isResending) {
-                              Sending...
-                            } @else if (resendRemaining > 0) {
-                              Resend in {{ resendRemaining }}s
-                            } @else {
-                              Resend code
-                            }
-                          </button>
-                        </p>
-                        <button type="button" class="btn btn-link text-muted p-0" (click)="cancelVerification()">
-                          Back to sign in
-                        </button>
-                    </div>
-
-                </div>
-            </div>
-            <!-- end row -->
-        </div>
-        <!-- end container -->
-    </div>
-    <!-- end auth page content -->
-
-    <!-- footer -->
-    <footer class="footer">
-        <div class="container">
-            <div class="row">
-                <div class="col-lg-12">
-                    <div class="text-center">
-                        <p class="mb-0 text-muted">&copy; {{year}} Velzon. Crafted with <i class="mdi mdi-heart text-danger"></i> by Themesbrand</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </footer>
-    <!-- end Footer -->
-</div>
-<!-- end auth-page-wrapper -->
+  <div class="mt-4 text-center" auth-card-links>
+    <button type="button" class="btn btn-link login-link fw-semibold p-0" (click)="cancelVerification()">
+      Back to sign in
+    </button>
+  </div>
+</app-auth-card>

@@ -1,26 +1,13 @@
-import { NgModule, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { NgbCarouselModule } from '@ng-bootstrap/ng-bootstrap';
-import { ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { NgModule } from '@angular/core';
+import { ReactiveFormsModule } from '@angular/forms';
 
-// Component
-import { PassCreateRoutingModule } from "./pass-create-routing.module";
+import { AuthCardComponent } from '../shared/auth-card.component';
 import { BasicComponent } from './basic/basic.component';
 import { CoverComponent } from './cover/cover.component';
+import { PassCreateRoutingModule } from './pass-create-routing.module';
 
 @NgModule({
-  declarations: [
-    BasicComponent,
-    CoverComponent
-  ],
-  imports: [
-    CommonModule,
-    NgbCarouselModule,
-    ReactiveFormsModule,
-    FormsModule,
-    PassCreateRoutingModule
-  ]
+  declarations: [BasicComponent, CoverComponent],
+  imports: [ReactiveFormsModule, AuthCardComponent, PassCreateRoutingModule]
 })
-export class PassCreateModule { 
-  
-}
+export class PassCreateModule {}

@@ -1,0 +1,40 @@
+<div class="auth-page-wrapper pt-5">
+  <div class="auth-one-bg-position auth-one-bg" aria-hidden="true">
+    <div class="shape">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 120">
+        <path d="M 0,36 C 144,53.6 432,123.2 720,124 C 1008,124.8 1296,56.8 1440,40L1440 140L0 140z"></path>
+      </svg>
+    </div>
+  </div>
+
+  <main class="auth-page-content">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6 col-xl-5">
+          <div class="card mt-4 card-bg-fill">
+            <div class="card-body p-4">
+              <div class="login-brand text-center">
+                <a routerLink="/" class="d-inline-block auth-logo">
+                  <img src="assets/images/logo-light.png" class="login-brand-logo" alt="ERISA Cleaning logo">
+                </a>
+                <p class="login-company-name">{{ companyName }}</p>
+              </div>
+              <header class="login-intro text-center">
+                <h1 class="text-success">{{ title }}</h1>
+                <p class="text-muted mb-0">{{ description }}</p>
+              </header>
+              <div class="p-2 mt-3">
+                <ng-content></ng-content>
+              </div>
+            </div>
+          </div>
+          <ng-content select="[auth-card-links]"></ng-content>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="auth-company-footer text-center text-muted">
+    {{ companyName }}
+  </footer>
+</div>

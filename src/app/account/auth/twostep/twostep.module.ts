@@ -5,6 +5,7 @@ import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
 // otp module
 import { NgOtpInputModule } from 'ng-otp-input';
+import { AuthCardComponent } from '../shared/auth-card.component';
 
 // Component
 import { TwoStepRoutingModule } from "./twostep-routing.module";
@@ -22,6 +23,7 @@ import { CoverComponent } from './cover/cover.component';
     ReactiveFormsModule,
     FormsModule,
     NgOtpInputModule,
+    AuthCardComponent,
     TwoStepRoutingModule
   ]
 })

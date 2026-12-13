@@ -1,33 +1,13 @@
-import { NgModule, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { NgbCarouselModule } from '@ng-bootstrap/ng-bootstrap';
-import { ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { NgModule } from '@angular/core';
+import { ReactiveFormsModule } from '@angular/forms';
 
-// Load Icons
-import { defineElement } from "@lordicon/element";
-import lottie from 'lottie-web';
-
-// Component
-import { PassResetRoutingModule } from "./pass-reset-routing.module";
+import { AuthCardComponent } from '../shared/auth-card.component';
 import { BasicComponent } from './basic/basic.component';
 import { CoverComponent } from './cover/cover.component';
+import { PassResetRoutingModule } from './pass-reset-routing.module';
 
 @NgModule({
-  declarations: [
-    BasicComponent,
-    CoverComponent
-  ],
-  imports: [
-    CommonModule,
-    NgbCarouselModule,
-    ReactiveFormsModule,
-    FormsModule,
-    PassResetRoutingModule
-  ],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  declarations: [BasicComponent, CoverComponent],
+  imports: [ReactiveFormsModule, AuthCardComponent, PassResetRoutingModule]
 })
-export class PassResetModule {
-  constructor() {
-    defineElement();
-  }
-}
+export class PassResetModule {}

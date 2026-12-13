@@ -4,11 +4,12 @@ import { Router } from '@angular/router';
 
 import { TokenStorageService } from '../../../core/services/token-storage.service';
 import { AuthApiService } from '../auth-api.service';
+import { AuthCardComponent } from '../shared/auth-card.component';
 
 @Component({
   selector: 'app-initial-password',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, AuthCardComponent],
   templateUrl: './initial-password.component.html'
 })
 export class InitialPasswordComponent implements OnInit {
