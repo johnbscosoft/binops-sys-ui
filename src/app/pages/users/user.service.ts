@@ -35,10 +35,17 @@ export interface CompanyReference {
   name: string;
 }
 
+export interface EmployeeOption {
+  id: string;
+  first_name: string;
+  last_name: string;
+  phone_number: string | null;
+  designation: string;
+}
+
 export interface UserCreatePayload {
   company_code: string;
   email: string;
-  password: string;
   username: string;
   first_name: string;
   last_name: string;
@@ -46,7 +53,7 @@ export interface UserCreatePayload {
   avatar_url: string | null;
 }
 
-export type UserUpdatePayload = Omit<UserCreatePayload, 'company_code' | 'password'>;
+export type UserUpdatePayload = Omit<UserCreatePayload, 'company_code'>;
 
 interface ApiResponse<T> {
   status: boolean;
@@ -77,6 +84,12 @@ export class UserService {
     return this.http.get<ApiResponse<CompanyReference>>(`${environment.apiUrl}/companies`);
   }
 
+  employeeOptions(companyCode: string): Observable<ApiResponse<EmployeeOption>> {
+    return this.http.get<ApiResponse<EmployeeOption>>(`${this.endpoint}/employee-options`, {
+      params: { company_code: companyCode }
+    });
+  }
+
   create(payload: UserCreatePayload): Observable<ApiResponse<ApiUser>> {
     return this.http.post<ApiResponse<ApiUser>>(this.endpoint, payload);
   }
@@ -90,6 +103,10 @@ export class UserService {
     if (isActive !== undefined) payload['is_active'] = isActive;
     if (isSuperuser !== undefined) payload['is_superuser'] = isSuperuser;
     return this.http.patch<ApiResponse<ApiUser>>(`${this.endpoint}/${userId}/status`, payload);
+  }
+
+  resetPassword(userId: string): Observable<ApiResponse<never>> {
+    return this.http.post<ApiResponse<never>>(`${this.endpoint}/${userId}/reset-password`, {});
   }
 
   delete(userId: string): Observable<ApiResponse<never>> {

@@ -5,6 +5,7 @@ import { NgbModal, NgbModalRef, NgbOffcanvas } from '@ng-bootstrap/ng-bootstrap'
 import QRCode from 'qrcode';
 import Swal from 'sweetalert2';
 import { environment } from '../../../environments/environment';
+import { AccessControlService } from '../../core/services/access-control.service';
 import {
   PICKUP_FREQUENCY_OPTIONS,
   SUBSCRIPTION_DURATION_OPTIONS,
@@ -191,7 +192,8 @@ export class CustomersComponent implements OnInit {
     private readonly authenticationSettingsService: AuthenticationSettingsService,
     private readonly propertyService: PropertyService,
     private readonly customerService: CustomerService,
-    private readonly collectionService: CollectionService
+    private readonly collectionService: CollectionService,
+    public readonly access: AccessControlService
   ) {}
 
   ngOnInit(): void {
@@ -926,12 +928,24 @@ export class CustomersComponent implements OnInit {
         customer.location,
         customer.property_name,
         customer.room_number,
+        this.customerAreaName(customer),
+        this.customerRouteName(customer),
         this.clientCategoryName(customer.client_category_id),
         customer.status
       ]
         .some((value) => value.toLowerCase().includes(term))
     );
     return [...filtered].sort((left, right) => this.compareCustomerValues(this.sortValue(left), this.sortValue(right)));
+  }
+
+  customerAreaName(customer: Client): string {
+    const route = this.collectionRoutes.find((item) => item.id === customer.collection_route_id);
+    return route?.area_name || route?.area_code || 'Not assigned';
+  }
+
+  customerRouteName(customer: Client): string {
+    const route = this.collectionRoutes.find((item) => item.id === customer.collection_route_id);
+    return route ? `${route.route_code} — ${route.name}` : 'Not assigned';
   }
 
   get paginatedCustomers(): Client[] {

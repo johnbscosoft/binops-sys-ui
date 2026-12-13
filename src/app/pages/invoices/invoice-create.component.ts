@@ -13,6 +13,12 @@ export class InvoiceCreateComponent implements OnInit {
   constructor(private readonly invoices: InvoiceDemoService, private readonly customersService: CustomerService, private readonly planService: SubscriptionPlanService, private readonly settingsService: InvoiceSettingsService, private readonly router: Router) {}
   ngOnInit(): void { this.loadingCustomers = true; this.customersService.list().subscribe({ next: response => { this.customers = response.data.filter(customer => customer.status === 'Active'); this.loadingCustomers = false; }, error: () => { this.loadingCustomers = false; void Swal.fire('Unable to load customers', 'Customers could not be loaded for invoicing.', 'error'); } }); this.planService.list().subscribe({ next: response => this.plans = response.data }); this.settingsService.load().subscribe({ next: settings => { this.currency = settings.currency; this.dueDate = this.addDays(settings.dueInDays); this.notes = settings.defaultNotes; } }); }
   get total(): number { return this.lines.reduce((sum, line) => sum + (Number(line.quantity) || 0) * (Number(line.unitPrice) || 0), 0); }
+  customerSearch(term: string, customer: ApiCustomer): boolean {
+    const query = term.trim().toLowerCase();
+    const customerCode = `cust-${String(customer.id).padStart(4, '0')}`;
+    return [customer.name, customerCode, customer.phone_no, customer.email, customer.location]
+      .some(value => value?.toLowerCase().includes(query));
+  }
   onCustomerChange(customerId: number | null): void {
     this.customerId = customerId;
     if (!customerId) { this.lines = [this.emptyLine()]; return; }

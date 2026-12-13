@@ -1,0 +1,135 @@
+.workflow-overview {
+  border: 0;
+  background: linear-gradient(135deg, #0b7263, #0ab39c);
+  color: #fff;
+}
+
+.workflow-track {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
+  align-items: center;
+  gap: 14px;
+}
+
+.workflow-stage {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+
+  > span {
+    display: grid;
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, .45);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .12);
+    font-weight: 700;
+  }
+
+  strong, small { display: block; }
+  small { color: rgba(255, 255, 255, .72); }
+}
+
+.stop-number, .stop-badge {
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  font-weight: 700;
+}
+
+.stop-number { width: 30px; height: 30px; background: #e7f7f3; color: #087d6e; }
+.stop-badge { width: 44px; height: 44px; background: rgba(255, 255, 255, .16); color: #fff; font-size: 17px; }
+.pickup-location { min-width: 180px; max-width: 300px; }
+.workflow-modal-header { background: linear-gradient(135deg, #087d6e, #0ab39c); }
+
+.stop-address {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 16px;
+  border: 1px solid #dbe8e4;
+  border-radius: 12px;
+  background: #f6fbf9;
+
+  i { color: #0ab39c; font-size: 25px; }
+  small, strong, span { display: block; }
+  small, span { color: #72827d; }
+  strong { margin: 2px 0; }
+}
+
+.detail-tile {
+  height: 100%;
+  padding: 14px;
+  border-radius: 10px;
+  background: var(--vz-light);
+  span, strong { display: block; }
+  span { margin-bottom: 5px; color: #738078; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+}
+
+.collection-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+.section-kicker { color: #0ab39c; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+.amount-due { min-width: 170px; padding: 12px 15px; border-radius: 10px; background: #e7f7f3; text-align: right; }
+.amount-due span, .amount-due strong { display: block; }
+.amount-due span { color: #5c716a; font-size: 12px; }
+.amount-due strong { color: #087d6e; font-size: 18px; }
+
+.payment-choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.payment-choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid #d7dfdc;
+  border-radius: 10px;
+  background: transparent;
+  text-align: left;
+
+  i { color: #64736e; font-size: 24px; }
+  strong, small { display: block; }
+  small { color: #7a8581; }
+  &.selected { border-color: #0ab39c; background: #eaf8f4; box-shadow: 0 0 0 2px rgba(10, 179, 156, .12); }
+  &.selected i, &.selected strong { color: #087d6e; }
+}
+
+.payment-panel { padding: 16px; border: 1px solid #dfe5e3; border-radius: 10px; background: #fbfcfc; }
+.denomination-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 18px; }
+.denomination-grid label { display: grid; grid-template-columns: 1fr 76px; align-items: center; gap: 10px; }
+.cash-summary { display: flex; justify-content: space-between; gap: 12px; margin-top: 14px; padding-top: 12px; border-top: 1px solid #e3e8e6; }
+.location-status { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 8px; background: #eef5ff; color: #405189; }
+
+.outcome-icon {
+  display: inline-grid;
+  width: 82px;
+  height: 82px;
+  place-items: center;
+  border: 3px solid currentColor;
+  border-radius: 50%;
+  font-size: 38px;
+  &.success { color: #0ab39c; background: #edfaf7; }
+  &.missed { color: #f06548; background: #fff2ef; }
+}
+
+.receipt-card { overflow: hidden; border: 1px solid #dfe5e3; border-radius: 12px; }
+.receipt-row { display: flex; justify-content: space-between; gap: 18px; padding: 11px 15px; border-bottom: 1px solid #edf0ef; }
+.receipt-row:last-child { border-bottom: 0; }
+.receipt-row span { color: #6f7c77; }
+
+@media (max-width: 991.98px) {
+  .workflow-track { grid-template-columns: 1fr 1fr; }
+  .workflow-track > i { display: none; }
+}
+
+@media (max-width: 575.98px) {
+  .workflow-track, .payment-choice-grid, .denomination-grid { grid-template-columns: 1fr; }
+  .collection-heading, .cash-summary { flex-direction: column; }
+  .amount-due { width: 100%; text-align: left; }
+}

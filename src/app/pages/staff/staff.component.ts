@@ -71,8 +71,7 @@ export class StaffComponent {
     if (!this.submitted && !this.interacted[field]) return null;
     const today = new Date().toISOString().slice(0, 10);
     const phoneNumber = this.form.phone_number?.trim() ?? '';
-    if (field === 'phone_number' && !phoneNumber) return 'Phone number is required.';
-    if (field === 'phone_number' && !/^\d{10}$/.test(phoneNumber)) return 'Phone number must contain exactly 10 digits.';
+    if (field === 'phone_number') return this.phoneError(phoneNumber);
     if (field === 'employment_date' && this.form.employment_date && this.form.employment_date > today) return 'Employment date cannot be in the future.';
     if (field === 'date_of_birth' && this.form.date_of_birth && this.form.date_of_birth >= today) return 'Date of birth must be in the past.';
     if (field === 'permit_number' && this.form.permit_number?.trim() && !/^\d{8}$/.test(this.form.permit_number.trim())) return 'Driving permit number must contain exactly 8 digits.';
@@ -82,7 +81,8 @@ export class StaffComponent {
   }
   private validateForm(): string | null {
     if (!this.form.first_name.trim() || !this.form.last_name.trim() || !this.form.designation?.trim() || !this.form.phone_number?.trim()) return 'First name, last name, designation, and phone number are required.';
-    if (!/^\d{10}$/.test(this.form.phone_number.trim())) return 'Phone number must contain exactly 10 digits.';
+    const phoneError = this.phoneError(this.form.phone_number.trim());
+    if (phoneError) return phoneError;
     const today = new Date().toISOString().slice(0, 10);
     if (this.form.date_of_birth && this.form.date_of_birth >= today) return 'Date of birth must be in the past.';
     if (this.form.employment_date && this.form.employment_date > today) return 'Date of employment cannot be in the future.';
@@ -105,7 +105,17 @@ export class StaffComponent {
   sortIcon(column: keyof Staff): string { return this.sortColumn !== column ? 'ri-expand-up-down-line' : this.sortDirection === 'asc' ? 'ri-arrow-up-line' : 'ri-arrow-down-line'; }
   private compare(left: unknown, right: unknown): number { const first = String(left ?? '').toLowerCase(); const second = String(right ?? '').toLowerCase(); const comparison = first.localeCompare(second, undefined, { numeric: true }); return this.sortDirection === 'asc' ? comparison : -comparison; }
   private emptyForm(): StaffPayload { return { first_name: '', last_name: '', employment_date: null, designation: 'COLLECTOR', phone_number: null, nin: null, residence: null, permit_number: null, permit_expiry_date: null, date_of_birth: null, gender: null, attachment_name: null, attachment_data: null, status: 'Active' }; }
-  onPhoneChange(value: string | null): void { this.markInteracted('phone_number'); this.form.phone_number = (value ?? '').replace(/\D/g, '').slice(0, 10); }
+  private phoneError(phone: string): string | null {
+    if (!phone) return 'Phone number is required.';
+    if (/^256[0-9]{9}$/.test(phone) || (this.editing && /^[0-9]{10}$/.test(phone))) return null;
+    return this.editing
+      ? 'Enter 256 followed by 9 digits, or a 10-digit local number.'
+      : 'Enter 256 followed by 9 digits.';
+  }
+  onPhoneChange(value: string | null): void {
+    this.markInteracted('phone_number');
+    this.form.phone_number = (value ?? '').replace(/\D/g, '');
+  }
   onPermitChange(value: string | null): void { this.markInteracted('permit_number'); this.form.permit_number = (value ?? '').replace(/\D/g, '').slice(0, 8); }
   private apiErrorMessage(error: any): string { return error?.error?.message ?? error?.error?.detail ?? error?.message ?? 'The staff record could not be saved.'; }
 }

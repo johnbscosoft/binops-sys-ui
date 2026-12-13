@@ -49,14 +49,6 @@ export class BasicComponent implements OnInit, OnDestroy {
       this.expiresRemaining = this.challenge.expires_in_seconds;
       this.resendRemaining = this.challenge.resend_available_in_seconds;
       this.startCountdown();
-      if (this.challenge.development_otp) {
-        void Swal.fire({
-          title: 'Development verification code',
-          text: `Use ${this.challenge.development_otp}. Configure SMTP and Twilio before production.`,
-          icon: 'info',
-          confirmButtonColor: '#405189'
-        });
-      }
     } catch {
       sessionStorage.removeItem('two_factor_challenge');
       void this.returnToSignIn('Your verification session is invalid. Please sign in again.');
@@ -117,12 +109,16 @@ export class BasicComponent implements OnInit, OnDestroy {
           return;
         }
         const destination = this.challenge.return_url || '/';
-        this.tokenStorage.saveTokens(tokens.access_token, tokens.refresh_token);
+        this.tokenStorage.saveTokens(tokens.access_token, tokens.refresh_token, tokens.must_change_password);
+        sessionStorage.removeItem('two_factor_challenge');
+        if (tokens.must_change_password) {
+          void this.router.navigate(['/auth/signin/change-password'], { replaceUrl: true });
+          return;
+        }
         this.tokenStorage.saveUser({
-          email: this.challenge.email,
+          username: this.challenge.username,
           token: tokens.access_token
         });
-        sessionStorage.removeItem('two_factor_challenge');
         sessionStorage.setItem('toast', 'true');
         void Swal.fire({
           title: 'Identity verified',
@@ -159,12 +155,9 @@ export class BasicComponent implements OnInit, OnDestroy {
         }
         this.updateChallenge(refreshed);
         this.otp = '';
-        const text = refreshed.development_otp
-          ? `A new development code was created: ${refreshed.development_otp}`
-          : 'A new code was sent to your available email and phone channels.';
         void Swal.fire({
           title: 'Code resent',
-          text,
+          text: this.deliveryDescription,
           icon: 'success',
           confirmButtonColor: '#0ab39c'
         });
@@ -187,20 +180,17 @@ export class BasicComponent implements OnInit, OnDestroy {
   }
 
   get deliveryDescription(): string {
-    if (!this.challenge) {
-      return '';
+    const challenge = this.challenge;
+    if (challenge?.delivery_channels.includes('sms') && challenge.masked_phone) {
+      const lastThree = challenge.masked_phone.replace(/\D/g, '').slice(-3);
+      if (lastThree.length === 3) {
+        return `An OTP has been sent to your phone number ending in XXXXXX${lastThree}.`;
+      }
     }
-    const destinations: string[] = [];
-    if (this.challenge.delivery_channels.includes('email')) {
-      destinations.push(this.challenge.masked_email);
+    if (challenge?.delivery_channels.includes('email')) {
+      return `An OTP has been sent to your email address ${challenge.masked_email}.`;
     }
-    if (this.challenge.delivery_channels.includes('sms') && this.challenge.masked_phone) {
-      destinations.push(this.challenge.masked_phone);
-    }
-    if (this.challenge.delivery_channels.includes('development')) {
-      destinations.push('the development console');
-    }
-    return destinations.join(' and ');
+    return 'Enter your 6-digit verification code.';
   }
 
   formatSeconds(seconds: number): string {

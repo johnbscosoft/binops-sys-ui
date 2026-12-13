@@ -8,6 +8,7 @@ export interface TokenPair {
   access_token: string;
   refresh_token: string;
   token_type: string;
+  must_change_password?: boolean;
 }
 
 export interface TwoFactorChallenge {
@@ -15,14 +16,13 @@ export interface TwoFactorChallenge {
   challenge_id: string;
   masked_email: string;
   masked_phone: string | null;
-  delivery_channels: Array<'email' | 'sms' | 'development'>;
+  delivery_channels: Array<'email' | 'sms'>;
   expires_in_seconds: number;
   resend_available_in_seconds: number;
-  development_otp?: string | null;
 }
 
 export interface PendingTwoFactorChallenge extends TwoFactorChallenge {
-  email: string;
+  username: string;
   return_url: string;
 }
 
@@ -41,8 +41,10 @@ export class AuthApiService {
 
   constructor(private readonly http: HttpClient) {}
 
-  login(email: string, password: string): Observable<ApiResponse<LoginResult>> {
-    return this.http.post<ApiResponse<LoginResult>>(`${this.authUrl}/login`, { email, password });
+  login(username: string, password: string): Observable<ApiResponse<LoginResult>> {
+    return this.http.post<ApiResponse<LoginResult>>(`${this.authUrl}/login`, {
+      username, password, login_type: 'web'
+    });
   }
 
   verifyTwoFactor(challengeId: string, otp: string): Observable<ApiResponse<TokenPair>> {
@@ -56,6 +58,14 @@ export class AuthApiService {
     return this.http.post<ApiResponse<TwoFactorChallenge>>(`${this.authUrl}/2fa/resend`, {
       challenge_id: challengeId
     });
+  }
+
+  changePassword(accessToken: string, currentPassword: string, newPassword: string): Observable<ApiResponse<never>> {
+    return this.http.post<ApiResponse<never>>(
+      `${this.authUrl}/change-password`,
+      { current_password: currentPassword, new_password: newPassword },
+      { headers: { Authorization: `Bearer ${accessToken}` } }
+    );
   }
 
   forgotPassword(email: string): Observable<ApiResponse<{ token?: string }>> {

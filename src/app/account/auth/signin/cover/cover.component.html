@@ -63,17 +63,10 @@
                                         <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
 
                                             <div class="mb-3">
-                                                <label for="email" class="form-label">Email</label>
-                                                <input type="email" class="form-control" id="email" placeholder="Enter email" formControlName="email" [ngClass]="{ 'is-invalid': submitted && f['email'].errors }">
-                                                @if (submitted && f['email'].errors) {
-                                                <div class="invalid-feedback" align="left">
-                                                    @if(f['email'].errors['required']){
-                                                    <div>Email is required</div>
-                                                    }
-                                                    @if(f['email'].errors['email']){
-                                                    <div>Enter a valid email</div>
-                                                    }
-                                                </div>
+                                                <label for="username" class="form-label">Username</label>
+                                                <input type="text" class="form-control" id="username" placeholder="Enter username" formControlName="username" autocomplete="username" maxlength="80" [class.is-invalid]="submitted && f['username'].invalid">
+                                                @if (submitted && f['username'].invalid) {
+                                                <div class="invalid-feedback">Enter your username.</div>
                                                 }
                                             </div>
 

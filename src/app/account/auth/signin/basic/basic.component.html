@@ -35,20 +35,16 @@
                                 <p class="text-muted mb-0">Sign in to continue to WasteOps.</p>
                             </div>
                             <div class="p-2 mt-3">
+                                @if (passwordChanged) {
+                                    <div class="alert alert-success" role="status">Password changed. Sign in with your new password.</div>
+                                }
                                 <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
 
                                     <div class="mb-3">
-                                        <label for="email" class="form-label">Email <span class="text-danger">*</span></label>
-                                        <input type="email" class="form-control" id="email" placeholder="Enter email" formControlName="email" [ngClass]="{ 'is-invalid': submitted && f['email'].errors }">
-                                        @if (submitted && f['email'].errors) {
-                                        <div class="invalid-feedback" align="left">
-                                            @if(f['email'].errors['required']){
-                                            <div>Email is required</div>
-                                            }
-                                            @if(f['email'].errors['email']){
-                                            <div>Enter a valid email</div>
-                                            }
-                                        </div>
+                                        <label for="username" class="form-label">Username <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" id="username" placeholder="Enter username" formControlName="username" autocomplete="username" maxlength="80" [class.is-invalid]="submitted && f['username'].invalid">
+                                        @if (submitted && f['username'].invalid) {
+                                        <div class="invalid-feedback">Enter your username.</div>
                                         }
                                     </div>
 

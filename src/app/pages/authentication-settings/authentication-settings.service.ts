@@ -4,23 +4,26 @@ import { Observable } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 
+export type SmsOtpProvider = 'pahappa' | 'africas_talking';
+
 export interface AuthenticationSettings {
   id: string;
   company_id: string;
   otp_enabled: boolean;
   email_otp_enabled: boolean;
   sms_otp_enabled: boolean;
+  sms_otp_provider: SmsOtpProvider;
   google_location_enabled: boolean;
   location_provider: 'MANUAL' | 'GOOGLE';
   email_delivery_configured: boolean;
   sms_delivery_configured: boolean;
-  development_mode: boolean;
+  sms_otp_providers_configured: Record<SmsOtpProvider, boolean>;
   updated_at: string;
 }
 
 export type AuthenticationSettingsPayload = Pick<
   AuthenticationSettings,
-  'otp_enabled' | 'email_otp_enabled' | 'sms_otp_enabled'
+  'otp_enabled' | 'email_otp_enabled' | 'sms_otp_enabled' | 'sms_otp_provider'
   | 'google_location_enabled'
   | 'location_provider'
 >;

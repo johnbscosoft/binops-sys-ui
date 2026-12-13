@@ -3,7 +3,6 @@ import { Routes, RouterModule } from '@angular/router';
 
 // Components
 import { BasicComponent } from "./basic/basic.component";
-import { CoverComponent } from "./cover/cover.component";
 
 const routes: Routes = [
   {
@@ -12,7 +11,8 @@ const routes: Routes = [
   },
   {
     path: "cover",
-    component: CoverComponent
+    redirectTo: 'basic',
+    pathMatch: 'full'
   }
 ];
 

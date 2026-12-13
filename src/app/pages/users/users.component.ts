@@ -1,10 +1,14 @@
 import { Component, OnInit, TemplateRef } from '@angular/core';
+import { Router } from '@angular/router';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { Subscription } from 'rxjs';
 import Swal from 'sweetalert2';
+import { TokenStorageService } from '../../core/services/token-storage.service';
 
 import {
   ApiUser,
   CompanyReference,
+  EmployeeOption,
   UserCreatePayload,
   UserService,
   UserUpdatePayload
@@ -27,8 +31,6 @@ interface UserForm {
   standalone: false
 })
 export class UsersComponent implements OnInit {
-  readonly defaultPassword = 'open1234567';
-
   breadCrumbItems: Array<{}> = [
     { label: 'Administration' },
     { label: 'Users', active: true }
@@ -39,6 +41,11 @@ export class UsersComponent implements OnInit {
   currentUserId = '';
   currentCompanyCode = '';
   editingUser: ApiUser | null = null;
+  employees: Array<EmployeeOption & { label: string }> = [];
+  selectedEmployeeId: string | null = null;
+  employeesLoading = false;
+  employeeLoadFailed = false;
+  private employeeRequest?: Subscription;
   userForm: UserForm = this.emptyForm();
   searchTerm = '';
   isLoading = false;
@@ -47,7 +54,9 @@ export class UsersComponent implements OnInit {
 
   constructor(
     private readonly userService: UserService,
-    private readonly modalService: NgbModal
+    private readonly modalService: NgbModal,
+    private readonly tokenStorage: TokenStorageService,
+    private readonly router: Router
   ) {}
 
   ngOnInit(): void {
@@ -114,8 +123,84 @@ export class UsersComponent implements OnInit {
 
   openCreate(content: TemplateRef<unknown>): void {
     this.editingUser = null;
-    this.userForm = { ...this.emptyForm(), company_code: this.currentCompanyCode };
-    this.modalService.open(content, { centered: true, size: 'lg' });
+    this.selectedEmployeeId = null;
+    this.userForm = this.emptyForm();
+    this.selectCompany(this.currentCompanyCode);
+    const modal = this.modalService.open(content, { centered: true, size: 'lg' });
+    modal.hidden.subscribe(() => this.employeeRequest?.unsubscribe());
+  }
+
+  selectCompany(companyCode: string): void {
+    if (companyCode !== this.userForm.company_code) this.selectEmployee(null);
+    this.userForm.company_code = companyCode;
+    this.loadEmployees();
+  }
+
+  loadEmployees(): void {
+    this.employeeRequest?.unsubscribe();
+    this.employees = [];
+    this.employeeLoadFailed = false;
+    const companyCode = this.userForm.company_code;
+    this.employeesLoading = Boolean(companyCode);
+    if (!companyCode) return;
+
+    this.employeeRequest = this.userService.employeeOptions(companyCode).subscribe({
+      next: ({ data }) => {
+        this.employees = data.map((employee) => ({
+          ...employee,
+          label: [`${employee.first_name} ${employee.last_name}`, employee.designation, employee.phone_number]
+            .filter(Boolean).join(' · ')
+        }));
+        this.employeesLoading = false;
+      },
+      error: () => {
+        this.employeeLoadFailed = true;
+        this.employeesLoading = false;
+      }
+    });
+  }
+
+  selectEmployee(employeeId: string | null): void {
+    const employee = this.employees.find((item) => item.id === employeeId);
+    if (employee || this.selectedEmployeeId) {
+      this.userForm.first_name = employee?.first_name ?? '';
+      this.userForm.last_name = employee?.last_name ?? '';
+      this.userForm.phone_number = employee?.phone_number ?? '';
+      const username = [this.userForm.first_name, this.userForm.last_name]
+        .map((name) => name.trim().toLowerCase())
+        .filter(Boolean)
+        .join('.')
+        .replace(/\s+/g, '.');
+      this.updateUsername(username);
+    }
+    this.selectedEmployeeId = employee?.id ?? null;
+  }
+
+  get employeeSelected(): boolean {
+    return !this.editingUser && this.selectedEmployeeId !== null;
+  }
+
+  get employeePhonePrefilled(): boolean {
+    return this.employeeSelected &&
+      this.employees.some((employee) => employee.id === this.selectedEmployeeId && Boolean(employee.phone_number?.trim()));
+  }
+
+  get employeeEmailPrefilled(): boolean {
+    return this.employeeSelected && Boolean(this.userForm.email) &&
+      this.userForm.email === this.defaultEmail(this.userForm.username);
+  }
+
+  updateUsername(username: string): void {
+    if (!this.editingUser &&
+        (!this.userForm.email || this.userForm.email === this.defaultEmail(this.userForm.username))) {
+      this.userForm.email = this.defaultEmail(username);
+    }
+    this.userForm.username = username;
+  }
+
+  private defaultEmail(username: string): string {
+    const value = username.trim();
+    return value ? `${value}@binopsug.com` : '';
   }
 
   openEdit(user: ApiUser, content: TemplateRef<unknown>): void {
@@ -146,8 +231,7 @@ export class UsersComponent implements OnInit {
       ? this.userService.update(this.editingUser.id, updatePayload)
       : this.userService.create({
           ...updatePayload,
-          company_code: this.userForm.company_code.trim(),
-          password: this.defaultPassword
+          company_code: this.userForm.company_code.trim()
         } as UserCreatePayload);
 
     this.isSaving = true;
@@ -160,7 +244,7 @@ export class UsersComponent implements OnInit {
           title: wasEditing ? 'User updated' : 'User created',
           text: wasEditing
             ? 'The user details were updated successfully.'
-            : `The user was created with the default password ${this.defaultPassword}.`,
+            : 'The username and temporary password were submitted for SMS delivery.',
           icon: 'success',
           confirmButtonColor: '#0ab39c'
         });
@@ -234,6 +318,40 @@ export class UsersComponent implements OnInit {
     this.userService.updateStatus(user.id, undefined, makeSuperuser).subscribe({
       next: () => { this.actionUserId = ''; this.loadUsers(); void Swal.fire('Access updated', `${this.displayName(user)} is ${makeSuperuser ? 'now' : 'no longer'} a superuser.`, 'success'); },
       error: error => { this.actionUserId = ''; void Swal.fire('Access update failed', error.error?.message ?? 'Superuser access could not be updated.', 'error'); }
+    });
+  }
+
+  async resetPassword(user: ApiUser): Promise<void> {
+    if (!user.phone_number?.trim() || !user.username?.trim()) {
+      await Swal.fire('User details required', 'Add a username and phone number before resetting this password.', 'info');
+      return;
+    }
+
+    const result = await Swal.fire({
+      title: 'Reset password?',
+      text: `Send a temporary password to ${this.displayName(user)} by SMS and sign them out of all sessions.`,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Send temporary password',
+      cancelButtonText: 'Cancel',
+      focusCancel: true
+    });
+    if (!result.isConfirmed) return;
+
+    this.actionUserId = user.id;
+    this.userService.resetPassword(user.id).subscribe({
+      next: response => {
+        this.actionUserId = '';
+        if (user.id === this.currentUserId) {
+          this.tokenStorage.signOut();
+          void this.router.navigate(['/auth/signin/basic'], { replaceUrl: true });
+        }
+        void Swal.fire('Password reset', response.message, 'success');
+      },
+      error: (error: Error) => {
+        this.actionUserId = '';
+        void Swal.fire('Password reset failed', error.message || 'The password could not be reset.', 'error');
+      }
     });
   }
 

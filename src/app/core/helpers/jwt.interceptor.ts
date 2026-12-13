@@ -66,7 +66,7 @@ export class JwtInterceptor implements HttpInterceptor {
           if (!tokens?.access_token || !tokens?.refresh_token) {
             throw new Error('The server returned an invalid token response.');
           }
-          this.tokenStorage.saveTokens(tokens.access_token, tokens.refresh_token);
+          this.tokenStorage.saveTokens(tokens.access_token, tokens.refresh_token, tokens.must_change_password);
           this.refreshedAccessToken.next(tokens.access_token);
           return next.handle(this.withBearerToken(request, tokens.access_token));
         }),

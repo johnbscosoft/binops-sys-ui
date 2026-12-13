@@ -13,6 +13,10 @@ const routes: Routes = [
   {
     path: 'cover',
     component: CoverComponent
+  },
+  {
+    path: 'change-password',
+    loadComponent: () => import('./initial-password.component').then(m => m.InitialPasswordComponent)
   }
 ];
 

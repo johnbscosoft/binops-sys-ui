@@ -2,12 +2,13 @@ import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import Swal from 'sweetalert2';
 import { DemoInvoice, InvoiceDemoService, InvoiceStatus } from './invoice-demo.service';
+import { AccessControlService } from '../../core/services/access-control.service';
 
 @Component({ selector: 'app-invoice-list', templateUrl: './invoice-list.component.html', standalone: false })
 export class InvoiceListComponent implements OnInit {
   search = ''; status = 'All'; loading = false; records: DemoInvoice[] = [];
   readonly statuses: Array<'All' | InvoiceStatus> = ['All', 'Draft', 'Issued', 'Partially Paid', 'Paid', 'Overdue', 'Cancelled'];
-  constructor(private readonly invoices: InvoiceDemoService, private readonly router: Router) {}
+  constructor(private readonly invoices: InvoiceDemoService, private readonly router: Router, public readonly access: AccessControlService) {}
   ngOnInit(): void { this.load(); }
   load(): void { this.loading = true; this.invoices.list().subscribe({ next: records => { this.records = records; this.loading = false; }, error: () => { this.records = []; this.loading = false; } }); }
   get filteredRecords(): DemoInvoice[] { const term = this.search.trim().toLowerCase(); return this.records.filter(item => (!term || [item.invoiceNumber, item.customer, item.customerCode].some(value => value.toLowerCase().includes(term))) && (this.status === 'All' || item.status === this.status)); }

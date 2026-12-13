@@ -13,9 +13,9 @@
             <button type="button" class="btn btn-soft-success" [disabled]="isLoading || !customers.length" (click)="printAllCustomerQrCodes()">
               <i class="ri-qr-code-line align-bottom me-1"></i> Print QR Codes
             </button>
-            <button type="button" class="btn btn-success" (click)="openAddCustomer(customerModal)">
+            @if (access.can('customer.create')) { <button type="button" class="btn btn-success" (click)="openAddCustomer(customerModal)">
               <i class="ri-add-line align-bottom me-1"></i> Add Client
-            </button>
+            </button> }
           </div>
         </div>
       </div>
@@ -50,8 +50,9 @@
                   <th><button type="button" class="btn btn-link btn-sm text-muted p-0" (click)="sortBy('customer_id')">Client ID <i [class]="sortIcon('customer_id')"></i></button></th>
                   <th><button type="button" class="btn btn-link btn-sm text-muted p-0" (click)="sortBy('name')">Name <i [class]="sortIcon('name')"></i></button></th>
                   <th><button type="button" class="btn btn-link btn-sm text-muted p-0" (click)="sortBy('category')">Category <i [class]="sortIcon('category')"></i></button></th>
-                  <th><button type="button" class="btn btn-link btn-sm text-muted p-0" (click)="sortBy('number_of_bags')">Bags <i [class]="sortIcon('number_of_bags')"></i></button></th>
                   <th><button type="button" class="btn btn-link btn-sm text-muted p-0" (click)="sortBy('phone_no')">Phone <i [class]="sortIcon('phone_no')"></i></button></th>
+                  <th>Area</th>
+                  <th>Route</th>
                   <th><button type="button" class="btn btn-link btn-sm text-muted p-0" (click)="sortBy('location')">Location <i [class]="sortIcon('location')"></i></button></th>
                   <th><button type="button" class="btn btn-link btn-sm text-muted p-0" (click)="sortBy('date_added')">Date Added <i [class]="sortIcon('date_added')"></i></button></th>
                   <th><button type="button" class="btn btn-link btn-sm text-muted p-0" (click)="sortBy('status')">Status <i [class]="sortIcon('status')"></i></button></th>
@@ -78,8 +79,9 @@
                       }
                     </td>
                     <td>{{ clientCategoryName(customer.client_category_id) }}</td>
-                    <td>{{ customer.number_of_bags }}</td>
                     <td>{{ customer.phone_no }}</td>
+                    <td>{{ customerAreaName(customer) }}</td>
+                    <td>{{ customerRouteName(customer) }}</td>
                     <td>{{ customer.location }}</td>
                     <td class="text-nowrap">{{ customer.date_added | date:'dd MMM yyyy' }}</td>
                     <td>
@@ -104,23 +106,23 @@
                           <button type="button" ngbDropdownItem (click)="openCustomerQrCode(customerQrCodeModal, customer)">
                             <i class="ri-qr-code-line text-success me-2"></i>Generate QR Code
                           </button>
-                          <button type="button" ngbDropdownItem (click)="openEditCustomer(customerModal, customer)">
+                          @if (access.can('customer.edit')) { <button type="button" ngbDropdownItem (click)="openEditCustomer(customerModal, customer)">
                             <i class="ri-pencil-line text-primary me-2"></i>Edit Customer
-                          </button>
-                          <button type="button" ngbDropdownItem (click)="openAddRoute(customerRouteModal, customer)">
+                          </button> }
+                          @if (access.can('customer.edit')) { <button type="button" ngbDropdownItem (click)="openAddRoute(customerRouteModal, customer)">
                             <i class="ri-route-line text-success me-2"></i>Add Route
-                          </button>
-                          <button
+                          </button> }
+                          @if (access.can('customer.edit')) { <button
                             type="button"
                             ngbDropdownItem
                             [disabled]="customer.status === 'Inactive'"
                             (click)="deactivateCustomer(customer)">
                             <i class="ri-user-unfollow-line text-warning me-2"></i>Deactivate
-                          </button>
+                          </button> }
                           <div class="dropdown-divider"></div>
-                          <button type="button" ngbDropdownItem class="text-danger" (click)="deleteCustomer(customer)">
+                          @if (access.can('customer.delete')) { <button type="button" ngbDropdownItem class="text-danger" (click)="deleteCustomer(customer)">
                             <i class="ri-delete-bin-line me-2"></i>Delete Customer
-                          </button>
+                          </button> }
                         </div>
                       </div>
                     </td>

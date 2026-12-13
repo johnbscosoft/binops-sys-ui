@@ -49,10 +49,12 @@ import { InvoiceListComponent } from './invoices/invoice-list.component';
 import { InvoiceCreateComponent } from './invoices/invoice-create.component';
 import { InvoiceDetailsComponent } from './invoices/invoice-details.component';
 import { InvoiceSettingsComponent } from './invoices/invoice-settings.component';
+import { RolesPermissionsComponent } from './roles-permissions/roles-permissions.component';
+import { AccessDeniedComponent } from './access-denied/access-denied.component';
 
 
 @NgModule({
-  declarations: [CustomersComponent, PropertiesComponent, CustomerReportsComponent, CompanySettingsComponent, SubscriptionsComponent, UsersComponent, ContractsComponent, AuthenticationSettingsComponent, ClientCategoriesComponent, CollectionSetupComponent, StaffComponent, VehiclesComponent, StaffDesignationsComponent, SchedulesComponent, DailyJobsComponent, OperationsDashboardComponent, OperationsReportsComponent, InvoiceListComponent, InvoiceCreateComponent, InvoiceDetailsComponent, InvoiceSettingsComponent],
+  declarations: [CustomersComponent, PropertiesComponent, CustomerReportsComponent, CompanySettingsComponent, SubscriptionsComponent, UsersComponent, ContractsComponent, AuthenticationSettingsComponent, ClientCategoriesComponent, CollectionSetupComponent, StaffComponent, VehiclesComponent, StaffDesignationsComponent, SchedulesComponent, DailyJobsComponent, OperationsDashboardComponent, OperationsReportsComponent, InvoiceListComponent, InvoiceCreateComponent, InvoiceDetailsComponent, InvoiceSettingsComponent, RolesPermissionsComponent, AccessDeniedComponent],
   imports: [
     CommonModule,
     FormsModule,

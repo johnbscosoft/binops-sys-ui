@@ -5,6 +5,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { MENU } from './menu';
 import { MenuItem } from './menu.model';
 import { environment } from 'src/environments/environment';
+import { AccessControlService } from 'src/app/core/services/access-control.service';
 
 @Component({
     selector: 'app-sidebar',
@@ -20,13 +21,19 @@ export class SidebarComponent implements OnInit {
   @ViewChild('sideMenu') sideMenu!: ElementRef;
   @Output() mobileMenuButtonClicked = new EventEmitter();
 
-  constructor(private router: Router, public translate: TranslateService) {
+  constructor(
+    private router: Router,
+    public translate: TranslateService,
+    private readonly access: AccessControlService
+  ) {
     translate.setDefaultLang('en');
   }
 
   ngOnInit(): void {
     // Menu Items
-    this.menuItems = MENU;
+    this.access.ensureLoaded().subscribe(() => {
+      this.menuItems = this.filterMenu(MENU);
+    });
     this.router.events.subscribe((event) => {
       if (document.documentElement.getAttribute('data-layout') != "twocolumn") {
         if (event instanceof NavigationEnd) {
@@ -34,6 +41,45 @@ export class SidebarComponent implements OnInit {
         }
       }
     });
+  }
+
+  private filterMenu(items: MenuItem[]): MenuItem[] {
+    return items
+      .map((item) => {
+        const copy: MenuItem = { ...item };
+        if (item.subItems) copy.subItems = this.filterMenu(item.subItems);
+        return copy;
+      })
+      .filter((item) => {
+        if (item.isTitle) return true;
+        const permission = this.permissionForLink(item.link);
+        if (permission && !this.access.canAny(permission)) return false;
+        return Boolean(item.link || item.subItems?.length);
+      });
+  }
+
+  private permissionForLink(link?: string): string[] | null {
+    if (!link) return null;
+    const rules: Array<[string, string[]]> = [
+      ['/dashboard', ['dashboard.operations']],
+      ['/customers/properties', ['property.view']],
+      ['/customers', ['customer.view']],
+      ['/subscriptions', ['subscription.view']],
+      ['/collections/schedules', ['schedule.view']],
+      ['/collections/daily', ['daily_job.view', 'pickup.view']],
+      ['/collections/reports', ['report.operations']],
+      ['/collections/setup', ['collection.view']],
+      ['/collections/fleet', ['vehicle.view']],
+      ['/finance', ['invoice.view']],
+      ['/vehicles', ['vehicle.view']],
+      ['/staff', ['staff.view']],
+      ['/administration/users', ['user.view']],
+      ['/administration/roles-permissions', ['role.view']],
+      ['/administration', ['settings.view', 'settings.manage', 'staff.manage']],
+      ['/reports', ['report.operations', 'report.finance']],
+      ['/notifications', ['notification.view']],
+    ];
+    return rules.find(([prefix]) => link.startsWith(prefix))?.[1] ?? null;
   }
 
   /***

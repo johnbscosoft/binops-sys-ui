@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
+import { AccessControlService } from '../../core/services/access-control.service';
 import Swal from 'sweetalert2';
 
 import { environment } from '../../../environments/environment';
@@ -46,6 +47,7 @@ export class SchedulesComponent implements OnInit {
   form: ScheduleForm = this.emptyForm();
   readonly customTemplateValue = 'custom';
   selectedTemplateId = this.customTemplateValue;
+  editingId: string | null = null;
   saving = false;
   readonly days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
@@ -53,7 +55,8 @@ export class SchedulesComponent implements OnInit {
     private readonly http: HttpClient,
     collectionService: CollectionService,
     vehicleService: VehicleService,
-    staffService: StaffService
+    staffService: StaffService,
+    public readonly access: AccessControlService
   ) {
     collectionService.listAreas().subscribe(response => this.areas = response.data);
     collectionService.listRoutes().subscribe(response => this.routes = response.data);
@@ -69,6 +72,7 @@ export class SchedulesComponent implements OnInit {
   }
 
   get filteredRoutes(): CollectionRoute[] { return this.routes.filter(route => route.area_id === this.form.area_id); }
+  get editingSchedule(): ScheduleItem | undefined { return this.items.find(item => item.id === this.editingId); }
 
   get reusableTemplates(): ScheduleItem[] {
     const unique = new Map<string, ScheduleItem>();
@@ -120,13 +124,16 @@ export class SchedulesComponent implements OnInit {
       return;
     }
     this.saving = true;
-    this.http.post<any>(`${environment.apiUrl}/schedules`, this.form).subscribe({
+    const request = this.editingId
+      ? this.http.put<any>(`${environment.apiUrl}/schedules/${this.editingId}`, this.form)
+      : this.http.post<any>(`${environment.apiUrl}/schedules`, this.form);
+    request.subscribe({
       next: response => {
         this.saving = false;
-        this.form = this.emptyForm();
-        this.selectedTemplateId = this.customTemplateValue;
+        const wasEditing = Boolean(this.editingId);
+        this.resetForm();
         this.load();
-        void Swal.fire('Saved', response.message ?? 'Schedule created successfully.', 'success');
+        void Swal.fire(wasEditing ? 'Schedule updated' : 'Schedule created', response.message ?? 'The schedule and its daily jobs were saved successfully.', 'success');
       },
       error: error => {
         this.saving = false;
@@ -135,13 +142,41 @@ export class SchedulesComponent implements OnInit {
     });
   }
 
+  edit(item: ScheduleItem): void {
+    this.editingId = item.id;
+    this.selectedTemplateId = this.customTemplateValue;
+    this.form = {
+      area_id: item.area_id,
+      route_id: item.route_id,
+      collection_days: [...item.collection_days],
+      start_date: item.start_date,
+      end_date: item.end_date ?? '',
+      vehicle_id: item.vehicle_id,
+      driver_id: item.driver_id,
+      status: item.status,
+      save_as_template: false
+    };
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  cancelEdit(): void { this.resetForm(); }
+
   async remove(item: ScheduleItem): Promise<void> {
     if (!(await Swal.fire({ title: 'Delete schedule?', icon: 'warning', showCancelButton: true })).isConfirmed) return;
-    this.http.delete(`${environment.apiUrl}/schedules/${item.id}`).subscribe(() => this.load());
+    this.http.delete(`${environment.apiUrl}/schedules/${item.id}`).subscribe(() => {
+      if (this.editingId === item.id) this.resetForm();
+      this.load();
+    });
   }
 
   private emptyForm(): ScheduleForm {
     return { area_id: '', route_id: '', collection_days: [], start_date: '', end_date: '', vehicle_id: null, driver_id: null, status: 'Active', save_as_template: false };
+  }
+
+  private resetForm(): void {
+    this.form = this.emptyForm();
+    this.editingId = null;
+    this.selectedTemplateId = this.customTemplateValue;
   }
 
   private selectCustomSchedule(): void {

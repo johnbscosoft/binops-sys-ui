@@ -18,6 +18,9 @@ export class AuthGuard  {
 
     canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
         if (this.tokenStorage.getAccessToken()) {
+            if (this.tokenStorage.requiresPasswordChange()) {
+                return this.router.createUrlTree(['/auth/signin/change-password']);
+            }
             return true;
         }
         if (environment.defaultauth === 'firebase') {

@@ -96,16 +96,10 @@ export const MENU: MenuItem[] = [
     ['Route Performance', 'route-performance'],
     ['Fleet Reports', 'fleet']
   ]),
-  menu(90, 'Notifications', 'ri-notification-3-line', '/notifications', [
-    ['SMS Notifications', 'sms'],
-    ['Email Notifications', 'email'],
-    ['Payment Alerts', 'payment-alerts'],
-    ['Collection Alerts', 'collection-alerts']
-  ]), 
+  { id: 90, label: 'Notifications', icon: 'ri-notification-3-line', link: '/notifications' },
   menu(100, 'Administration', 'ri-settings-3-line', '/administration', [
     ['Users', 'users'],
-    // Not yet implemented:
-    // ['Roles & Permissions', 'roles-permissions'],
+    ['Roles & Permissions', 'roles-permissions'],
     ['Company Settings', 'company-settings'],
     ['Client Categories', 'client-categories'],
     ['Designations', 'designations'],

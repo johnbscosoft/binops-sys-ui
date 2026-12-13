@@ -4,7 +4,8 @@ import Swal from 'sweetalert2';
 import {
   AuthenticationSettings,
   AuthenticationSettingsPayload,
-  AuthenticationSettingsService
+  AuthenticationSettingsService,
+  SmsOtpProvider
 } from './authentication-settings.service';
 
 @Component({
@@ -19,10 +20,15 @@ export class AuthenticationSettingsComponent implements OnInit {
     { label: 'Authentication Settings', active: true }
   ];
   settings: AuthenticationSettings | null = null;
+  readonly smsProviders: { id: SmsOtpProvider; label: string }[] = [
+    { id: 'pahappa', label: 'Pahappa' },
+    { id: 'africas_talking', label: "Africa’s Talking" }
+  ];
   form: AuthenticationSettingsPayload = {
     otp_enabled: true,
     email_otp_enabled: true,
     sms_otp_enabled: true,
+    sms_otp_provider: 'pahappa',
     google_location_enabled: false,
     location_provider: 'MANUAL'
   };
@@ -46,6 +52,7 @@ export class AuthenticationSettingsComponent implements OnInit {
           otp_enabled: settings.otp_enabled,
           email_otp_enabled: settings.email_otp_enabled,
           sms_otp_enabled: settings.sms_otp_enabled,
+          sms_otp_provider: settings.sms_otp_provider ?? 'pahappa',
           google_location_enabled: settings.google_location_enabled,
           location_provider: settings.location_provider ?? 'MANUAL'
         };
@@ -142,5 +149,10 @@ export class AuthenticationSettingsComponent implements OnInit {
       channels.push('SMS');
     }
     return channels.join(' and ') || 'No channel selected';
+  }
+
+  isSmsProviderConfigured(provider: SmsOtpProvider): boolean {
+    return this.settings?.sms_otp_providers_configured?.[provider] ??
+      (provider === 'pahappa' && this.settings?.sms_delivery_configured === true);
   }
 }

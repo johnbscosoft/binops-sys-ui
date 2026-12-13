@@ -28,6 +28,9 @@ export class BasicComponent implements OnInit {
   fieldTextType!: boolean;
   error = '';
   isLoading = false;
+  get passwordChanged(): boolean {
+    return this.route.snapshot.queryParamMap.get('passwordChanged') === 'true';
+  }
   returnUrl!: string;
   // set the current year
   year: number = new Date().getFullYear();
@@ -45,7 +48,7 @@ export class BasicComponent implements OnInit {
      * Form Validatyion
      */
      this.loginForm = this.formBuilder.group({
-      email: ['', [Validators.required, Validators.email]],
+      username: ['', [Validators.required, Validators.pattern(/.*\S.*/), Validators.maxLength(80)]],
       password: ['', Validators.required],
     });
   }
@@ -66,14 +69,14 @@ export class BasicComponent implements OnInit {
 
     this.isLoading = true;
     this.error = '';
-    const email = this.f['email'].value.trim();
-    this.authApi.login(email, this.f['password'].value).subscribe({
+    const username = this.f['username'].value.trim();
+    this.authApi.login(username, this.f['password'].value).subscribe({
       next: (response) => {
         const result = response.data[0];
         if (this.isTwoFactorChallenge(result)) {
           const pendingChallenge: PendingTwoFactorChallenge = {
             ...result,
-            email,
+            username,
             return_url: this.route.snapshot.queryParams['returnUrl'] || '/'
           };
           sessionStorage.setItem('two_factor_challenge', JSON.stringify(pendingChallenge));
@@ -91,8 +94,13 @@ export class BasicComponent implements OnInit {
           });
           return;
         }
-        this.tokenStorage.saveTokens(result.access_token, result.refresh_token);
-        this.tokenStorage.saveUser({ email, token: result.access_token });
+        this.tokenStorage.saveTokens(result.access_token, result.refresh_token, result.must_change_password);
+        if (result.must_change_password) {
+          this.isLoading = false;
+          void this.router.navigate(['/auth/signin/change-password'], { replaceUrl: true });
+          return;
+        }
+        this.tokenStorage.saveUser({ username, token: result.access_token });
         sessionStorage.setItem('toast', 'true');
         this.isLoading = false;
         void this.router.navigate([this.route.snapshot.queryParams['returnUrl'] || '/']);
@@ -101,7 +109,7 @@ export class BasicComponent implements OnInit {
         this.isLoading = false;
         void Swal.fire({
           title: 'Login failed',
-          text: error.message || 'Check your email and password, then try again.',
+          text: error.message || 'Check your username and password, then try again.',
           icon: 'error',
           confirmButtonColor: '#f06548'
         });

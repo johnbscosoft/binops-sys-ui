@@ -10,7 +10,7 @@ import { ClientCategoriesComponent } from './client-categories/client-categories
 import { PropertiesComponent } from './properties/properties.component';
 import { CustomerReportsComponent } from './customer-reports/customer-reports.component';
 import { CollectionSetupComponent } from './collection-setup/collection-setup.component';
-// import { BlankPageComponent } from './blank-page/blank-page.component'; // Restore with placeholder routes when their modules are implemented.
+import { BlankPageComponent } from './blank-page/blank-page.component';
 import { StaffComponent } from './staff/staff.component';
 import { VehiclesComponent } from './vehicles/vehicles.component';
 import { StaffDesignationsComponent } from './staff-designations/staff-designations.component';
@@ -22,6 +22,9 @@ import { InvoiceListComponent } from './invoices/invoice-list.component';
 import { InvoiceCreateComponent } from './invoices/invoice-create.component';
 import { InvoiceDetailsComponent } from './invoices/invoice-details.component';
 import { InvoiceSettingsComponent } from './invoices/invoice-settings.component';
+import { RolesPermissionsComponent } from './roles-permissions/roles-permissions.component';
+import { AccessDeniedComponent } from './access-denied/access-denied.component';
+import { PermissionGuard } from '../core/guards/permission.guard';
 
 const routes: Routes = [
     {
@@ -31,11 +34,15 @@ const routes: Routes = [
     },
     {
       path: 'customers/list',
-      component: CustomersComponent
+      component: CustomersComponent,
+      canActivate: [PermissionGuard],
+      data: { permissions: ['customer.view'] }
     },
     {
       path: 'customers/properties',
-      component: PropertiesComponent
+      component: PropertiesComponent,
+      canActivate: [PermissionGuard],
+      data: { permissions: ['property.view'] }
     },
     {
       path: 'customers/contracts',
@@ -52,39 +59,45 @@ const routes: Routes = [
     },
     {
       path: 'subscriptions/plans',
-      component: SubscriptionsComponent
+      component: SubscriptionsComponent,
+      canActivate: [PermissionGuard],
+      data: { permissions: ['subscription.view'] }
     },
     {
       path: 'collections/setup',
-      component: CollectionSetupComponent
+      component: CollectionSetupComponent,
+      canActivate: [PermissionGuard],
+      data: { permissions: ['collection.view'] }
     },
     // Waste Collection placeholders retained in source but not exposed until implemented.
     // { path: 'collections/dashboard', component: BlankPageComponent },
-    { path: 'dashboard/operations', component: OperationsDashboardComponent },
+    { path: 'dashboard/operations', component: OperationsDashboardComponent, canActivate: [PermissionGuard], data: { permissions: ['dashboard.operations'] } },
     { path: 'collections/dashboard', redirectTo: 'dashboard/operations', pathMatch: 'full' },
-    { path: 'collections/daily-operations', component: DailyJobsComponent },
+    { path: 'collections/daily-operations', component: DailyJobsComponent, canActivate: [PermissionGuard], data: { permissions: ['daily_job.view', 'pickup.view'] } },
     { path: 'collections/daily-jobs', redirectTo: 'collections/daily-operations', pathMatch: 'full' },
     { path: 'collections/todays-pickups', redirectTo: 'collections/daily-operations', pathMatch: 'full' },
-    { path: 'collections/reports', component: OperationsReportsComponent },
-    { path: 'collections/schedules', component: SchedulesComponent },
+    { path: 'collections/reports', component: OperationsReportsComponent, canActivate: [PermissionGuard], data: { permissions: ['report.operations'] } },
+    { path: 'collections/schedules', component: SchedulesComponent, canActivate: [PermissionGuard], data: { permissions: ['schedule.view'] } },
     { path: 'collections/fleet-crew', component: VehiclesComponent },
     // { path: 'collections/missed-collections', component: BlankPageComponent },
     // { path: 'collections/reports', component: BlankPageComponent },
-    { path: 'vehicles/list', component: VehiclesComponent },
-    { path: 'staff/management', component: StaffComponent },
-    { path: 'staff/drivers', component: StaffComponent },
+    { path: 'vehicles/list', component: VehiclesComponent, canActivate: [PermissionGuard], data: { permissions: ['vehicle.view'] } },
+    { path: 'staff/management', component: StaffComponent, canActivate: [PermissionGuard], data: { permissions: ['staff.view'] } },
+    { path: 'staff/drivers', component: StaffComponent, canActivate: [PermissionGuard], data: { permissions: ['staff.view'] } },
     { path: 'administration/designations', component: StaffDesignationsComponent },
-    { path: 'finance/invoices', component: InvoiceListComponent },
-    { path: 'finance/invoices/create', component: InvoiceCreateComponent },
-    { path: 'finance/invoice-settings', component: InvoiceSettingsComponent },
-    { path: 'finance/invoices/:id', component: InvoiceDetailsComponent },
+    { path: 'finance/invoices', component: InvoiceListComponent, canActivate: [PermissionGuard], data: { permissions: ['invoice.view'] } },
+    { path: 'finance/invoices/create', component: InvoiceCreateComponent, canActivate: [PermissionGuard], data: { permissions: ['invoice.create'] } },
+    { path: 'finance/invoice-settings', component: InvoiceSettingsComponent, canActivate: [PermissionGuard], data: { permissions: ['invoice.edit', 'settings.manage'] } },
+    { path: 'finance/invoices/:id', component: InvoiceDetailsComponent, canActivate: [PermissionGuard], data: { permissions: ['invoice.view'] } },
     {
       path: 'administration/company-settings',
       component: CompanySettingsComponent
     },
     {
       path: 'administration/authentication-settings',
-      component: AuthenticationSettingsComponent
+      component: AuthenticationSettingsComponent,
+      canActivate: [PermissionGuard],
+      data: { permissions: ['settings.view'] }
     },
     {
       path: 'administration/client-categories',
@@ -92,8 +105,19 @@ const routes: Routes = [
     },
     {
       path: 'administration/users',
-      component: UsersComponent
+      component: UsersComponent,
+      canActivate: [PermissionGuard],
+      data: { permissions: ['user.view'] }
     },
+    {
+      path: 'administration/roles-permissions',
+      component: RolesPermissionsComponent,
+      canActivate: [PermissionGuard],
+      data: { permissions: ['role.view'] }
+    },
+    { path: 'notifications', component: BlankPageComponent, canActivate: [PermissionGuard], data: { permissions: ['notification.view'] } },
+    { path: 'notifications/:type', redirectTo: 'notifications', pathMatch: 'full' },
+    { path: 'access-denied', component: AccessDeniedComponent },
     {
       path: '', loadChildren: () => import('./dashboards/dashboards.module').then(m => m.DashboardsModule)
     },

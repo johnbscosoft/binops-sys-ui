@@ -85,8 +85,6 @@
                       <p class="text-muted mb-2">Send the code to the user's registered email.</p>
                       @if (settings?.email_delivery_configured) {
                         <span class="badge bg-success-subtle text-success">SMTP configured</span>
-                      } @else if (settings?.development_mode) {
-                        <span class="badge bg-warning-subtle text-warning">Development mode</span>
                       } @else {
                         <span class="badge bg-danger-subtle text-danger">SMTP not configured</span>
                       }
@@ -111,12 +109,10 @@
                     <div>
                       <h6 class="mb-1">SMS OTP</h6>
                       <p class="text-muted mb-2">Send the code to the user's registered phone.</p>
-                      @if (settings?.sms_delivery_configured) {
-                        <span class="badge bg-success-subtle text-success">Twilio configured</span>
-                      } @else if (settings?.development_mode) {
-                        <span class="badge bg-warning-subtle text-warning">Development mode</span>
+                      @if (isSmsProviderConfigured(form.sms_otp_provider)) {
+                        <span class="badge bg-success-subtle text-success">SMS provider configured</span>
                       } @else {
-                        <span class="badge bg-danger-subtle text-danger">Twilio not configured</span>
+                        <span class="badge bg-danger-subtle text-danger">SMS provider not configured</span>
                       }
                     </div>
                   </div>
@@ -127,6 +123,17 @@
                   </div>
                 </div>
               </label>
+              <div class="mt-3">
+                <label for="sms-otp-provider" class="form-label">SMS provider for OTP</label>
+                <select id="sms-otp-provider" name="smsOtpProvider" class="form-select"
+                  [(ngModel)]="form.sms_otp_provider" [disabled]="isSaving">
+                  @for (provider of smsProviders; track provider.id) {
+                    <option [ngValue]="provider.id" [disabled]="!isSmsProviderConfigured(provider.id)">
+                      {{ provider.label }}{{ isSmsProviderConfigured(provider.id) ? '' : ' (not configured)' }}
+                    </option>
+                  }
+                </select>
+              </div>
             </div>
           </div>
 
