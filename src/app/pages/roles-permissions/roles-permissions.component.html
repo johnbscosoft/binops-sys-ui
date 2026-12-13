@@ -128,8 +128,12 @@
             <label class="form-label">Access scope</label>
             <select class="form-select" [(ngModel)]="assignmentForm.scope_type" (change)="assignmentForm.scope_id = ''">
               <option value="COMPANY">Entire company</option>
-              <option value="AREA">Collection area</option>
-              <option value="ROUTE">Collection route</option>
+              @if (supportedAssignmentScopes.includes('AREA')) {
+                <option value="AREA">Collection area</option>
+              }
+              @if (supportedAssignmentScopes.includes('ROUTE')) {
+                <option value="ROUTE">Collection route</option>
+              }
             </select>
           </div>
           @if (assignmentForm.scope_type === 'AREA') {

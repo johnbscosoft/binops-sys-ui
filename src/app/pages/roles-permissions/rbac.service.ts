@@ -32,11 +32,13 @@ export interface RolePayload {
   permission_ids: string[];
 }
 
+export type AssignmentScope = 'COMPANY' | 'AREA' | 'ROUTE';
+
 export interface AccessAssignment {
   assignment_id: string;
   role_id: string;
   role_name: string;
-  type: 'COMPANY' | 'AREA' | 'ROUTE';
+  type: AssignmentScope;
   id: string | null;
 }
 
@@ -48,6 +50,7 @@ export interface EffectiveAccess {
 
 interface ApiResponse<T> {
   data: T[];
+  supported_assignment_scopes?: AssignmentScope[];
 }
 
 @Injectable({ providedIn: 'root' })

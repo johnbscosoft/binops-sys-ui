@@ -8,6 +8,7 @@ import { AccessControlService } from '../../core/services/access-control.service
 import { ApiUser, UserService } from '../users/user.service';
 import {
   AccessAssignment,
+  AssignmentScope,
   PermissionRecord,
   RbacService,
   RolePayload,
@@ -42,13 +43,14 @@ export class RolesPermissionsComponent implements OnInit {
   selectedRoleId = '';
   selectedUserId = '';
   assignments: AccessAssignment[] = [];
+  supportedAssignmentScopes: AssignmentScope[] = ['COMPANY', 'AREA', 'ROUTE'];
   effectivePermissions: string[] = [];
   isLoading = true;
   isSaving = false;
   roleForm: RolePayload = this.emptyRole();
   assignmentForm = {
     role_id: '',
-    scope_type: 'COMPANY' as 'COMPANY' | 'AREA' | 'ROUTE',
+    scope_type: 'COMPANY' as AssignmentScope,
     scope_id: ''
   };
 
@@ -97,6 +99,11 @@ export class RolesPermissionsComponent implements OnInit {
     }).subscribe({
       next: (result) => {
         this.permissions = result.permissions.data;
+        this.supportedAssignmentScopes = result.permissions.supported_assignment_scopes ?? ['COMPANY', 'AREA', 'ROUTE'];
+        if (!this.supportedAssignmentScopes.includes(this.assignmentForm.scope_type)) {
+          this.assignmentForm.scope_type = 'COMPANY';
+          this.assignmentForm.scope_id = '';
+        }
         this.roles = result.roles.data;
         this.users = result.users.data;
         this.areas = result.areas.data;
