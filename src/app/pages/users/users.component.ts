@@ -9,7 +9,6 @@ import {
   ApiUser,
   CompanyReference,
   EmployeeOption,
-  UserCreatePayload,
   UserService,
   UserUpdatePayload
 } from './user.service';
@@ -231,8 +230,9 @@ export class UsersComponent implements OnInit {
       ? this.userService.update(this.editingUser.id, updatePayload)
       : this.userService.create({
           ...updatePayload,
-          company_code: this.userForm.company_code.trim()
-        } as UserCreatePayload);
+          company_code: this.userForm.company_code.trim(),
+          staff_id: this.selectedEmployeeId ?? undefined
+        });
 
     this.isSaving = true;
     request.subscribe({

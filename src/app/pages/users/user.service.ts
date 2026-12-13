@@ -45,6 +45,7 @@ export interface EmployeeOption {
 
 export interface UserCreatePayload {
   company_code: string;
+  staff_id?: string;
   email: string;
   username: string;
   first_name: string;
@@ -53,7 +54,7 @@ export interface UserCreatePayload {
   avatar_url: string | null;
 }
 
-export type UserUpdatePayload = Omit<UserCreatePayload, 'company_code'>;
+export type UserUpdatePayload = Omit<UserCreatePayload, 'company_code' | 'staff_id'>;
 
 interface ApiResponse<T> {
   status: boolean;
